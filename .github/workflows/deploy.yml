@@ -1,13 +1,15 @@
-
 # ============================================================================
 # Deploy SUAB Frontend to GitHub Pages
 # ============================================================================
-# Source repo : anmolgritsa/Suab-frontend
 # Deploy repo : anmolgritsa/Suab-frontend-deploy
 # Website     : https://anmolgritsa.github.io/Suab-frontend-deploy/
 #
-# Build with Vite and publish dist/ to the deployment repository.
-# DEPLOY_TOKEN is required for cross-repository publishing.
+# This workflow lives in and deploys to the SAME repository (the deploy repo).
+# Push the source repo's main branch here; this workflow builds with Vite and
+# publishes dist/ to GitHub Pages using the official Pages actions — no
+# personal access token required (uses the built-in GITHUB_TOKEN).
+#
+# One-time repo setting: Settings → Pages → Source → "GitHub Actions".
 # ============================================================================
 
 name: Deploy SUAB Frontend to GitHub Pages
@@ -19,17 +21,22 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
-  group: github-pages
+  group: pages
   cancel-in-progress: false
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      # 1. Checkout source repository
+      # 1. Checkout source code
       - name: Checkout source code
         uses: actions/checkout@v4
 
@@ -40,21 +47,25 @@ jobs:
           node-version: 20
           cache: npm
 
-      # 3. Install dependencies
+      # 3. Install dependencies (lockfile is committed, so npm ci is used)
       - name: Install dependencies
         run: npm ci
 
-      # 4. Build production application
+      # 4. Build production application (vite.config.js sets base to
+      #    /Suab-frontend-deploy/ so all asset URLs resolve on Pages)
       - name: Build application
         run: npm run build
 
-      # 5. Deploy dist folder to deployment repository
-      - name: Publish to deployment repository
-        uses: peaceiris/actions-gh-pages@v4
+      # 5. Configure Pages and upload the dist folder
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
         with:
-          personal_token: ${{ secrets.DEPLOY_TOKEN }}
-          external_repository: anmolgritsa/Suab-frontend-deploy
-          publish_branch: main
-          publish_dir: ./dist
-          enable_jekyll: false
-          commit_message: "Deploy ${{ github.sha }} from Suab-frontend"
+          path: ./dist
+
+      # 6. Deploy the uploaded artifact to GitHub Pages
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

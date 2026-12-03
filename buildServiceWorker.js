@@ -27,8 +27,8 @@ export function buildServiceWorker() {
     name: 'suab-build-service-worker',
     apply: 'build', // production builds only
     configResolved(config) {
-      // Capture the real base ('/Suab-deploy/') — options.base is not
-      // populated at writeBundle time.
+      // Capture the real base ('/Suab-frontend-deploy/') — options.base is
+      // not populated at writeBundle time.
       resolvedBase = config.base ?? '/'
     },
     writeBundle(options, bundle) {
@@ -36,9 +36,12 @@ export function buildServiceWorker() {
       const base = resolvedBase
 
       // Collect every emitted asset (hashed js/css/images) for precaching.
+      // Bundle keys are relative to outDir (e.g. 'assets/index-<hash>.js'),
+      // so prefix them with base as-is — stripping the directory (the old
+      // name.split('/').pop()) produced URLs that 404 on GitHub Pages.
       const assets = Object.keys(bundle)
         .filter((name) => bundle[name].type === 'asset')
-        .map((name) => base + name.split('/').pop())
+        .map((name) => base + name)
 
       const precache = [
         base, // index.html (app shell)
