@@ -1,86 +1,64 @@
 # Deploying SUAB to GitHub Pages
 
-The app is built from this private source repo (`anmolgritsa/Suab`) and
-published to a separate **public** repo (`anmolgritsa/Suab-deploy`), which
-GitHub Pages serves at:
+The app is deployed from the **`anmolgritsa/Suab-frontend-deploy`** repository
+and served by GitHub Pages at:
 
-    https://anmolgritsa.github.io/Suab-deploy/
+    https://anmolgritsa.github.io/Suab-frontend-deploy/
 
 Every push to `main` builds the app and republishes it automatically via
 [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Manual runs
-are also available from the **Actions** tab ("Deploy to GitHub Pages" →
-"Run workflow").
+are also available from the **Actions** tab ("Deploy SUAB Frontend to GitHub
+Pages" → "Run workflow").
 
 ## One-time setup
 
-### 1. Create the deploy repository
+### 1. Push this source to the deploy repository
 
-Create a **public** repo named `Suab-deploy` under `anmolgritsa`
-(github.com/new → Repository name `Suab-deploy` → Public). It can be
-completely empty — the workflow creates the `main` branch itself on the
-first deploy, so no initial commit is needed. (Adding a README is harmless
-if you prefer a non-empty repo.)
+The deploy repo holds the **source** (not build output) — the workflow builds
+it in CI:
 
-### 2. Enable GitHub Pages on the deploy repo
+```bash
+git remote add deploy https://github.com/anmolgritsa/Suab-frontend-deploy.git
+git push deploy main
+```
 
-In `Suab-deploy` → **Settings → Pages**:
+### 2. Enable GitHub Pages from GitHub Actions
 
-- **Source**: Deploy from a branch
-- **Branch**: `main`, folder `/ (root)` → **Save**
+In `Suab-frontend-deploy` → **Settings → Pages**:
 
-The `main` branch is created by the first workflow run, so it may not
-appear in the dropdown yet — save the Pages settings after the first deploy
-(or type `main` manually and save).
+- **Source**: **GitHub Actions** → Save
 
-### 3. Create a Personal Access Token (PAT)
+No branch selection is needed — the official `actions/deploy-pages` action
+publishes the built artifact directly. No personal access token or
+`DEPLOY_TOKEN` secret is required; the workflow uses the built-in
+`GITHUB_TOKEN` with `permissions: pages: write, id-token: write`.
 
-The built-in `GITHUB_TOKEN` is scoped to the source repo only and cannot
-push to another repository, so a PAT is required.
+### 3. That's it
 
-GitHub → **Settings → Developer settings → Personal access tokens** →
-**Generate new token**:
-
-- Fine-grained token: **Repository access** → only `anmolgritsa/Suab-deploy`,
-  **Permissions** → Contents → **Read and write**
-  (a classic token with the **repo** scope also works)
-
-Copy the token — it is shown only once.
-
-### 4. Store the token as a secret in the SOURCE repo
-
-In `Suab` (this repo) → **Settings → Secrets and variables → Actions** →
-**New repository secret**:
-
-- **Name**: `DEPLOY_TOKEN`
-- **Secret**: the PAT from step 3
-
-## Trigger a deploy
-
-Push to `main` (or **Actions → Deploy to GitHub Pages → Run workflow**).
-The first run creates the `main` branch in `Suab-deploy`; once Pages is
-enabled the site goes live at the URL above (allow a minute or two for the
-first Pages build).
+The first push triggers the workflow: checkout → Node 20 → `npm ci` →
+`npm run build` → upload `dist/` → deploy. The site goes live at the URL
+above (allow a minute or two for the first Pages build).
 
 ## How it works
 
-- `vite.config.js` sets `base: '/Suab-deploy/'`, so all built asset URLs
-  match the Pages sub-path. Local dev, `vite preview` and the browser test
-  scripts are unaffected — they read the resolved URL from the Vite server.
-- The workflow builds with Vite, then
-  [peaceiris/actions-gh-pages](https://github.com/peaceiris/actions-gh-pages)
-  publishes `dist/` to the `main` branch of `Suab-deploy` using the
-  `DEPLOY_TOKEN` PAT. It creates the branch from scratch on the first deploy
-  (an empty repo cannot be checked out, which is why the publish is not done
-  with a plain checkout + push), adds `.nojekyll` (serve files as-is, skip
-  Jekyll) and skips the push entirely when the build output is unchanged.
-- Only read permission is granted to the source repo; the cross-repo push
-  authenticates purely with the PAT.
+- `vite.config.js` sets `base: '/Suab-frontend-deploy/'`, so all built asset
+  URLs match the Pages sub-path. Local dev, `vite preview` and the browser
+  test scripts are unaffected — they read the resolved URL from the Vite
+  server.
+- The generated service worker (`buildServiceWorker.js`) and the PWA
+  manifest (`public/manifest.webmanifest`) use the same
+  `/Suab-frontend-deploy/` base, so offline precache and install work on
+  Pages too.
+- The workflow uses the official Pages actions
+  (`actions/configure-pages` + `actions/upload-pages-artifact` +
+  `actions/deploy-pages`) with a `github-pages` environment, so each deploy
+  is atomic and listed under **Environments** in the repo.
 
 ## Troubleshooting
 
 | Symptom | Cause / fix |
 | --- | --- |
-| Workflow fails with `401` / `Authentication failed` | `DEPLOY_TOKEN` missing, expired, or lacks **Contents: Read and write** on `Suab-deploy` |
-| `fatal: couldn't find remote ref refs/heads/main` at "Check out the deploy repository" | Only affects the old checkout-based workflow — an empty deploy repo has no branch to check out. The current workflow publishes with `peaceiris/actions-gh-pages`, which creates `main` on an empty repo; make sure the latest `deploy.yml` is pushed, then re-run |
-| 404 on the live site | Pages still points at the wrong branch (step 2), or the deploy ran before Pages was enabled — re-run the workflow |
-| Assets 404 but the page loads | `base` in `vite.config.js` doesn't match the Pages path — keep it `/Suab-deploy/` |
+| Workflow fails at "Deploy to GitHub Pages" with a Pages error | **Settings → Pages → Source** is not set to **GitHub Actions** (step 2) |
+| 404 on the live site | The deploy ran before Pages was enabled — re-run the workflow from the Actions tab |
+| Assets 404 but the page loads | `base` in `vite.config.js` doesn't match the Pages path — keep it `/Suab-frontend-deploy/` |
+| Service worker install fails / offline mode broken | The generated `sw.js` precache paths must carry the base prefix — check `buildServiceWorker.js` wasn't reverted |

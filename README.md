@@ -85,10 +85,11 @@ check-in time within ~1–2 s.
 ## Deployment
 
 Pushes to `main` are built and published automatically to GitHub Pages at
-<https://anmolgritsa.github.io/Suab-deploy/> (public deploy repo
-`Suab-deploy`, `gh-pages` branch — see `.github/workflows/deploy.yml`).
-The one-time setup — deploy repo, Pages branch and the `DEPLOY_TOKEN`
-secret — is described in [DEPLOY.md](DEPLOY.md).
+<https://anmolgritsa.github.io/Suab-frontend-deploy/> (deploy repo
+`Suab-frontend-deploy`, official GitHub Actions Pages flow — see
+`.github/workflows/deploy.yml`). The one-time setup — pushing this source to
+the deploy repo and switching Pages source to "GitHub Actions" — is described
+in [DEPLOY.md](DEPLOY.md).
 
 ## The flow
 
