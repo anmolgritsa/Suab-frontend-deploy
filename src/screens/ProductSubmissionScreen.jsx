@@ -4,6 +4,12 @@
  *
  * Updated: 2026-11-20
  *
+ * DEMO MODE: the Work Submission API call (submitWork from
+ * utils/workSubmissionApi.js) is commented out below and replaced by a demo
+ * stand-in — no request is made. To go back to the live submission, delete
+ * the demo block, restore the submitWork / getTodayApiAssignment imports and
+ * swap the call in submitCounts (all marked "LIVE API" below).
+ *
  * Layout, top to bottom:
  *   1. header      SUAB logo + language dropdown
  *   2. title       "Product Submission" + shift-complete subtitle
@@ -78,12 +84,32 @@ import {
   getAssignedQuantity,
   getShiftStart,
   getTodayAllotment,
-  getTodayApiAssignment,
+  // LIVE API: getTodayApiAssignment,
   saveProductSubmission,
 } from '../utils/storage.js';
 import { isSpeechSupported, startSpeechRecognition } from '../utils/speech.js';
-import { submitWork, WORK_SUBMISSION_ERROR } from '../utils/workSubmissionApi.js';
+// LIVE API: import { submitWork, WORK_SUBMISSION_ERROR } from '../utils/workSubmissionApi.js';
+// (only the error codes are still imported — they are constants, no request)
+import { WORK_SUBMISSION_ERROR } from '../utils/workSubmissionApi.js';
 import { LOCALE_BY_LANG, SPEECH_LOCALES } from '../utils/voiceNumbers.js';
+
+/* ###section-demo### */
+// Stand-in for submitWork({ assignment, successful, rejected, reusable }):
+// resolves after a short pause so the "submitting" state still shows.
+// No network request is made and nothing is sent to the Work Submission API.
+function demoSubmitWork({ successful, rejected, reusable }) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      console.info('[demo] work submission (not sent):', {
+        successful,
+        rejected,
+        reusable,
+      });
+      resolve({ ok: true, demo: true });
+    }, 500);
+  });
+}
+/* ###endsection */
 
 /** Native name of a speech locale ('hi-IN' → 'हिन्दी') for the mic chip. */
 function nativeLabel(locale) {
@@ -104,8 +130,8 @@ export default function ProductSubmissionScreen({ onStartNewShift, onBack, onOpe
   const [error, setError] = useState('');
   // null until a valid submission, then the saved record
   const [completed, setCompleted] = useState(null);
-  // True while the Work Submission API request is in flight — the submit
-  // buttons are disabled so the counts can't be sent twice.
+  // True while the submission is in flight — the submit buttons are
+  // disabled so the counts can't be sent twice.
   const [submitting, setSubmitting] = useState(false);
 
   /* ---- voice state ---- */
@@ -208,7 +234,7 @@ export default function ProductSubmissionScreen({ onStartNewShift, onBack, onOpe
   }
 
   /**
-   * Validate the three counts, submit them to the Work Submission API, save
+   * Validate the three counts, submit them (demo: no API call), save
    * them locally, and show the confirmation. `endedEarly` marks the manual
    * "End Shift & Submit" path (finishing before the shift timer's auto-end)
    * so the record keeps the intent.
@@ -235,14 +261,15 @@ export default function ProductSubmissionScreen({ onStartNewShift, onBack, onOpe
     setSubmitting(true);
     setError('');
     try {
-      // The Work Submission API: the counts go up against today's assignment
-      // (fetched right after check-in) with the worker's Supabase JWT.
-      await submitWork({
-        assignment: getTodayApiAssignment(),
-        successful,
-        rejected,
-        reusable,
-      });
+      // LIVE API: the counts go up against today's assignment (fetched right
+      // after check-in) with the worker's Supabase JWT:
+      // await submitWork({
+      //   assignment: getTodayApiAssignment(),
+      //   successful,
+      //   rejected,
+      //   reusable,
+      // });
+      await demoSubmitWork({ successful, rejected, reusable }); // demo: no API call
     } catch (error) {
       setError(
         error?.code === WORK_SUBMISSION_ERROR.NO_ASSIGNMENT

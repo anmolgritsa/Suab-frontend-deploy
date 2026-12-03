@@ -117,6 +117,7 @@ const en = {
     placeholderNote: "This screen arrives in a later part of the build.",
     addPhotoVideo: "Add a photo or video ",
     attachmentRequired: "Please attach a photo or video.",
+    attachmentTooLarge: "That file is too large — please pick one under 25 MB.",
     chooseFile: "Choose photo / video",
     changeFile: "Change file",
     removeFile: "Remove",
@@ -420,6 +421,7 @@ const en = {
     activitiesRemoveAttachment: "Remove attachment",
     supUpdatesVideo: "Work update",
     supUpdatesVoiceNote: "Voice note",
+    supUpdatesDemoMedia: "Demo media",
     supAttTitle: "Attendance",
     supAttSub: "Who checked in for the selected day",
     supAttBack: "Back",
@@ -505,6 +507,9 @@ const en = {
     supAlertFeedUntitled: "Alert",
     supAlertFeedNew: "New",
     supAlertFeedRead: "Read",
+    /* the Alerts screen's demo alerts (static, from the bundled assets) */
+    supAlertDemoHeading: "Demo alerts",
+    supAlertViewImage: "View image",
     /* SOS alerts (supervisor side) */
     sosOverlayTitle: "SOS ALERT",
     sosOverlayFrom: "{name} · {id} needs help",

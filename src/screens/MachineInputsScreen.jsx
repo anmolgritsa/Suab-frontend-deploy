@@ -1,117 +1,93 @@
+/**
+ * MachineInputsScreen.jsx — "Machine Inputs" (Option B)
+ *
+ * Layout:
+ *  - Navbar + heading are fixed at the top and never scroll.
+ *  - Material data sits in the centre of the remaining space.
+ *  - No cards, no bold text, no buttons. Hierarchy comes from size and colour.
+ *
+ * i18n keys needed: machineInputsTitle, machineInputsSub, materialLabel,
+ * gradeLabel, specificationLabel, noInputs, backToAllotment.
+ */
+
 import BrandLogo from '../components/BrandLogo.jsx'
 import LanguageDropdown from '../components/LanguageDropdown.jsx'
-
-import {
-  ArrowLeftIcon,
-  BadgeIcon,
-  ClipboardIcon,
-  FactoryIcon,
-  PackageIcon,
-  WrenchIcon,
-} from '../components/icons.jsx'
-
+import { ArrowLeftIcon } from '../components/icons.jsx'
 import { useI18n } from '../i18n.jsx'
-import '../styles/machineInputsScreen.css'
+import '../styles/machine-inputs.css'
 
-// Each material gets its own colour so workers can tell cards apart at a glance
-const ROW_STYLES = [
-  { Icon: PackageIcon, color: 'raw' },
-  { Icon: FactoryIcon, color: 'machine' },
-  { Icon: WrenchIcon, color: 'job' },
-]
+const pick = (obj, keys) =>
+  keys.map((k) => obj?.[k]).find((v) => v != null && v !== '')
 
 export default function MachineInputsScreen({ assignment, onBack }) {
   const { t } = useI18n()
 
-  const materials = (assignment?.raw_materials ?? []).map(
-    (material, index) => ({
-      id: material.id ?? index,
-      ...ROW_STYLES[index % ROW_STYLES.length],
-      name: material.material_name,
-      grade: material.grade,
-      spec: material.specification,
-    }),
-  )
+  const materials =
+    assignment?.raw_materials ??
+    assignment?.machine_inputs ??
+    assignment?.inputs ??
+    []
 
   return (
-    <div className="home detail">
-      <header className="home__topbar">
-        <BrandLogo />
-        <LanguageDropdown />
-      </header>
+    <div className="mi-screen">
+      {/* Fixed top: navbar + heading */}
+      <div className="mi-fixed">
+        <header className="mi-nav">
+          <BrandLogo height={26} />
+          <LanguageDropdown />
+        </header>
 
-      <div className="detail__main">
-        <button
-          type="button"
-          className="back-button detail__back"
-          aria-label={t('backToAllotment')}
-          onClick={onBack}
-        >
-          <ArrowLeftIcon size={24} />
-        </button>
+        {/* Back arrow sits just below the navbar */}
+        <div className="mi-backbar">
+          <button
+            type="button"
+            className="mi-back"
+            aria-label={t('backToAllotment')}
+            onClick={onBack}
+          >
+            <ArrowLeftIcon size={22} />
+          </button>
+        </div>
 
-        <div className="detail__body inputs__body">
-          <h1 className="screen__title inputs__title">
-            {t('machineInputsTitle')}
-          </h1>
-
-          <p className="screen__subtitle inputs__subtitle">
-            {t('machineInputsSub')}
-          </p>
-
-          {materials.length === 0 ? (
-            <p className="inputs__empty">{t('inputsEmpty')}</p>
-          ) : (
-            <div className="inputs__list">
-              {materials.map(
-                ({ id, Icon, name, grade, spec, color }, index) => (
-                  <article
-                    className={`inputs__card inputs__card--${color}`}
-                    key={id}
-                  >
-                    {/* Top: big icon + material name */}
-                    <div className="inputs__card-heading">
-                      <span className="inputs__icon" aria-hidden="true">
-                        <Icon size={32} />
-                      </span>
-
-                      <div className="inputs__card-title">
-                        <span className="inputs__number">
-                          {t('materialLabel')} {index + 1}
-                        </span>
-                        <h2>{name || '—'}</h2>
-                      </div>
-                    </div>
-
-                    {/* Bottom: the two values that matter, shown big */}
-                    <div className="inputs__details">
-                      <div className="inputs__detail">
-                        <span className="inputs__label">
-                          <BadgeIcon size={20} />
-                          {t('gradeLabel')}
-                        </span>
-                        <strong className="inputs__value">
-                          {grade || '—'}
-                        </strong>
-                      </div>
-
-                      <div className="inputs__detail">
-                        <span className="inputs__label">
-                          <ClipboardIcon size={20} />
-                          {t('specLabel')}
-                        </span>
-                        <strong className="inputs__value">
-                          {spec || '—'}
-                        </strong>
-                      </div>
-                    </div>
-                  </article>
-                ),
-              )}
-            </div>
-          )}
+        <div className="mi-heading">
+          <h1 className="mi-heading__title">{t('machineInputsTitle')}</h1>
+          <p className="mi-heading__sub">{t('machineInputsSub')}</p>
         </div>
       </div>
+
+      {/* Centred data */}
+      <main className="mi-body">
+        <div className="mi-mid">
+          {materials.length === 0 ? (
+            <p className="mi-empty">{t('noInputs')}</p>
+          ) : (
+            materials.map((m, i) => (
+              <section className="mi-item" key={m.id ?? i}>
+                <table className="mi-table">
+                  <caption className="mi-item__tag">
+                    {t('materialLabel')} {i + 1}
+                  </caption>
+                  <tbody>
+                    <tr className="mi-row mi-row--name">
+                      <td colSpan={2}>
+                        {pick(m, ['material_name', 'name', 'product_name']) ?? '—'}
+                      </td>
+                    </tr>
+                    <tr className="mi-row mi-row--grade">
+                      <th scope="row"><span>{t('gradeLabel')}</span></th>
+                      <td><span>{pick(m, ['grade']) ?? '—'}</span></td>
+                    </tr>
+                    <tr className="mi-row mi-row--spec">
+                      <th scope="row"><span>{t('specificationLabel')}</span></th>
+                      <td><span>{pick(m, ['specification', 'spec']) ?? '—'}</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </section>
+            ))
+          )}
+        </div>
+      </main>
     </div>
   )
 }

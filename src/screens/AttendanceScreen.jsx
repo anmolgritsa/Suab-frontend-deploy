@@ -1,12 +1,17 @@
 /**
  * AttendanceScreen.jsx — "Mark Attendance" (mockup 4).
  *
+ * DEMO MODE: the check-in API call (checkIn from utils/attendanceApi.js) is
+ * commented out below and a demo record is used instead — no request is
+ * made and no GPS fix is taken. To go back to the live check-in, delete the
+ * demo block, restore the checkIn import and swap the call in
+ * handleCheckIn (both are marked "LIVE API" below).
+ *
  * Location is validated BEFORE this screen mounts (App.jsx routes through the
  * Map API gate), so the worker is always at the factory here. The screen shows
- * the live date, day and time, and a single "Check In" button that always
- * calls the attendance check-in API (utils/attendanceApi.js) with the
- * device's real GPS fix, syncs the local data layer and moves on to the
- * Machine Allotment screen. All text comes from t() (see i18n.jsx).
+ * the live date, day and time, and a single "Check In" button that syncs the
+ * local data layer and moves on to the Machine Allotment screen. All text
+ * comes from t() (see i18n.jsx).
  */
 
 import { useEffect, useState } from 'react'
@@ -18,7 +23,27 @@ import AttendanceArt from '../components/AttendanceArt.jsx'
 import { useI18n } from '../i18n.jsx'
 import { getSession } from '../utils/storage.js'
 import { findUserByEmployeeId, getCurrentUser, markAttendance } from '../data/db.js'
-import { checkIn, CHECK_IN_ERROR } from '../utils/attendanceApi.js'
+// LIVE API: import { checkIn, CHECK_IN_ERROR } from '../utils/attendanceApi.js'
+// (only the error codes are still imported — they are constants, no request)
+import { CHECK_IN_ERROR } from '../utils/attendanceApi.js'
+
+/* ###section-demo### */
+// Stand-in for checkIn(): resolves with a demo attendance record whose
+// check_in is "now", after a short delay so the loading state still shows.
+// Shape follows the attendance records used elsewhere in the app. No network
+// request is made.
+function demoCheckIn() {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve({
+        status: 'present',
+        check_in: new Date().toISOString(),
+        check_out: '',
+      })
+    }, 600)
+  })
+}
+/* ###endsection */
 
 /* API error code → i18n key for the toast shown when the check-in fails. */
 const CHECK_IN_TOASTS = {
@@ -50,10 +75,10 @@ export default function AttendanceScreen({ attendanceRecord, onCheckIn }) {
     minute: '2-digit',
   })
 
-  /* "Check In" — always calls the check-in API with the device's real GPS
-     fix, then syncs the local data layer (idempotent, one record per labour
-     per day) and continues to the Machine Allotment. While the request is in
-     flight the button is disabled and re-entrant clicks are ignored. */
+  /* "Check In" — uses the demo record (no API call), then syncs the local
+     data layer (idempotent, one record per labour per day) and continues to
+     the Machine Allotment. While the "request" is in flight the button is
+     disabled and re-entrant clicks are ignored. */
   async function handleCheckIn() {
     if (submitting) return
     const current = getCurrentUser()
@@ -66,7 +91,8 @@ export default function AttendanceScreen({ attendanceRecord, onCheckIn }) {
     }
     setSubmitting(true)
     try {
-      const apiRecord = await checkIn()
+      // LIVE API: const apiRecord = await checkIn()
+      const apiRecord = await demoCheckIn() // demo: no API call
       const { record } = markAttendance(user, { checkInAt: apiRecord?.check_in })
       onCheckIn(record) // App.jsx stores it and moves to the Machine Allotment
     } catch (error) {

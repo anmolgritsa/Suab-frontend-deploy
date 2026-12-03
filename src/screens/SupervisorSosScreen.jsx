@@ -31,6 +31,13 @@
  * the local day of `created_at`, newest first; one malformed record is
  * skipped, never fatal.
  *
+ * DEMO MODE: the supervisor API call (fetchEmergencyAlerts,
+ * utils/supervisorApi.js) is commented out below and replaced by a local
+ * demo feed — the sample response of GET /supervisor/emergency-alerts
+ * (2026-12-03), resolved after a short pause so the loading state still
+ * shows. No network request is made. To restore live data, swap the marked
+ * "LIVE API" lines back (the original code is preserved as comments).
+ *
  * Props:
  *  - onBack()         return to the Supervisor dashboard
  */
@@ -42,7 +49,7 @@ import PrimaryButton from '../components/PrimaryButton.jsx';
 import SupervisorBottomNav from '../components/SupervisorBottomNav.jsx';
 import Toast from '../components/Toast.jsx';
 import { useI18n } from '../i18n.jsx';
-import { fetchEmergencyAlerts } from '../utils/supervisorApi.js';
+// LIVE API: import { fetchEmergencyAlerts } from '../utils/supervisorApi.js';
 import {
   formatDateHeading,
   groupRows,
@@ -50,6 +57,57 @@ import {
 } from '../utils/sosAlertRows.js';
 import SosAlertCard from '../components/SosAlertCard.jsx';
 import { ArrowLeftIcon } from '../components/icons.jsx';
+
+/* ### demo-data */
+// Sample response of GET /supervisor/emergency-alerts (2026-12-03) — the
+// same record shape the live endpoint sends (emergency_type, status,
+// coordinates, labour identity, current assignment). Two alerts: one active
+// accident with coordinates + assignment, one acknowledged medical without.
+const DEMO_RESPONSE = {
+  data: [
+    {
+      id: 'e7b1c2d3-0001-4a5b-8c9d-000000000001',
+      emergency_type: 'accident',
+      latitude: 28.6139,
+      longitude: 77.209,
+      status: 'active',
+      acknowledged_at: null,
+      resolved_at: null,
+      created_at: '2026-12-03T06:12:40.120+00:00',
+      labour_name: 'Ramesh Kumar',
+      employee_code: 'LAB001',
+      phone: '919876540010',
+      current_assignment: {
+        id: 'a8522eb2-0928-4a91-bafb-775fe6e32899',
+        title: 'Stainless Steel Welded Pipes',
+        machine_number: 'M-01',
+      },
+    },
+    {
+      id: 'e7b1c2d3-0002-4a5b-8c9d-000000000002',
+      emergency_type: 'medical',
+      latitude: null,
+      longitude: null,
+      status: 'acknowledged',
+      acknowledged_at: '2026-12-03T06:20:05.000+00:00',
+      resolved_at: null,
+      created_at: '2026-12-03T06:18:02.480+00:00',
+      labour_name: 'Sunita Devi',
+      employee_code: 'LAB003',
+      phone: '9876540012',
+      current_assignment: null,
+    },
+  ],
+};
+
+// Stand-in for fetchEmergencyAlerts(): resolves with the demo records after
+// a short delay so the loading state still shows. No network request.
+function fetchDemoEmergencyAlerts() {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(DEMO_RESPONSE.data), 400);
+  });
+}
+/* ### endsection */
 
 /* ### screen */
 export default function SupervisorSosScreen({ onBack }) {
@@ -86,7 +144,7 @@ export default function SupervisorSosScreen({ onBack }) {
     const requestId = requestRef.current + 1;
     requestRef.current = requestId;
 
-    fetchEmergencyAlerts()
+    fetchDemoEmergencyAlerts()
       .then((records) => {
         if (requestRef.current !== requestId) return; // a newer request exists
         const rows = (Array.isArray(records) ? records : [])

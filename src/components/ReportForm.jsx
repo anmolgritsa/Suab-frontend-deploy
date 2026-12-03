@@ -7,9 +7,11 @@
  *   1. header        icon badge + title + subtitle (the back chip lives
  *                    in the surrounding ReportShell, so it shows in both
  *                    this form's states)
- *   2. attachment    MANDATORY photo/video picker — only the file's
- *                    metadata (name, type, size) is kept; nothing is
- *                    uploaded. Submit is blocked until a file is picked.
+ *   2. attachment    MANDATORY photo/video picker — the file is read in as
+ *                    a data URL (capped at MAX_REPORT_ATTACHMENT_BYTES) and
+ *                    uploaded to the Reports API on submit; the local and
+ *                    shared-DB records keep METADATA ONLY. Submit is
+ *                    blocked until a file is picked and read in.
  *   3. voice note    OPTIONAL spoken description of the defect, recorded
  *                    with the shared engine in utils/voiceNote.js (the
  *                    same one the half-day request uses): record, play
@@ -18,6 +20,13 @@
  *   4. actions       Submit (saves to suab.issueReports) / Cancel
  *   5. confirmation  after a successful submit: a "Report submitted!"
  *                    state with "Back to Home" and "Submit another"
+ *
+ * DEMO MODE: the Reports API call (submitReport, utils/reportsApi.js) is
+ * disabled — the media payload is still BUILT (utils/reportMedia.js, the
+ * exact API shape) but not POSTed; the submit resolves after a short pause
+ * and the local + shared-DB records are written as before. No network
+ * request is made. To restore live submission, swap the marked "LIVE API"
+ * lines back (the original code is preserved as comments).
  *
  * Props:
  *  - category   stored on the report: 'input-errors' | 'machine-defect'
@@ -32,7 +41,11 @@ import { useRef, useState } from 'react';
 import { useI18n } from '../i18n.jsx';
 import { addDefectReport, getCurrentLabour } from '../data/db.js';
 import { saveIssueReport } from '../utils/storage.js';
-import { submitReport as sendReport } from '../utils/reportsApi.js';
+// LIVE API: import { submitReport as sendReport } from '../utils/reportsApi.js';
+import {
+  MAX_REPORT_ATTACHMENT_BYTES,
+  buildReportMedia,
+} from '../utils/reportMedia.js';
 import { formatVoiceTime, useVoiceNote } from '../utils/voiceNote.js';
 import PrimaryButton from './PrimaryButton.jsx';
 import {
@@ -51,7 +64,40 @@ function fileMeta(file) {
   return { name: file.name, type: file.type || 'unknown', size: file.size };
 }
 
-export default function ReportForm({ category, icon, title, subtitle, onBack, submitReport = sendReport }) {
+/* ### demo-submit */
+/**
+ * DEMO MODE — local stand-in for submitReport() (utils/reportsApi.js →
+ * POST /functions/v1/reports). The media payload is still BUILT in the
+ * exact API shape (utils/reportMedia.js) but NOT POSTed: the promise
+ * resolves after a short pause so the submitting state still shows. No
+ * network request is made. To restore live submission, delete this
+ * function and restore the original default:
+ *
+ *   // LIVE API: export default function ReportForm({ category, icon,
+ *   //   title, subtitle, onBack, submitReport = sendReport }) {
+ */
+async function demoSubmitReport({ reportType, title, media }) {
+  // The payload the live API would receive — built and kept here so the
+  // swap back is a one-line change (and so a future probe can assert it).
+  const payload = { report_type: reportType, title, media };
+  console.info(
+    '[suab] DEMO MODE — report not sent to the API. Payload (shape preserved):',
+    {
+      report_type: payload.report_type,
+      title: payload.title,
+      media: {
+        photos: payload.media.photos.length,
+        videos: payload.media.videos.length,
+        audio: payload.media.audio.length,
+      },
+    },
+  );
+  await new Promise((resolve) => setTimeout(resolve, 400));
+  return null; // the live API resolves with data?.data ?? null
+}
+/* ### endsection */
+
+export default function ReportForm({ category, icon, title, subtitle, onBack, submitReport = demoSubmitReport }) {
   const { t } = useI18n();
 
   /* ---- form state ---- */
@@ -70,38 +116,73 @@ export default function ReportForm({ category, icon, title, subtitle, onBack, su
   // Hidden <input type="file"> — the visible pill button triggers it.
   const fileInputRef = useRef(null);
 
-  /** Keep only the picked file's metadata; clear the input so the same
-      file can be picked again after a remove. Picking a file also clears
-      the "attachment required" validation message. */
+  // True while the picked file is still being read into a data URL —
+  // submit waits for it so the report can never go out without its media.
+  const readingAttachment = Boolean(attachment && !attachment.dataUrl);
+
+  /** Read the picked file in (metadata + data URL for the API) and clear
+      the input so the same file can be picked again after a remove.
+      Picking a file also clears the validation message. A file over
+      MAX_REPORT_ATTACHMENT_BYTES is refused with a clear message — a
+      bigger video would make the API POST enormous. The data URL is
+      filled in asynchronously; until it lands the attachment state holds
+      dataUrl: '' and submit stays disabled (see readingAttachment). */
   function handlePickFile(event) {
     const file = event.target.files?.[0];
-    setAttachment(fileMeta(file));
-    setError('');
     event.target.value = '';
+    setError('');
+    if (!file) {
+      setAttachment(null);
+      return;
+    }
+    if (file.size > MAX_REPORT_ATTACHMENT_BYTES) {
+      setAttachment(null);
+      setError(t('attachmentTooLarge'));
+      return;
+    }
+    setAttachment({ ...fileMeta(file), dataUrl: '' });
+    const reader = new FileReader();
+    reader.onload = () => {
+      // Ignore a stale read: the worker may have picked another file
+      // while this one was still loading.
+      setAttachment((current) =>
+        current?.name === file.name
+          ? { ...current, dataUrl: String(reader.result ?? '') }
+          : current,
+      );
+    };
+    reader.onerror = () => {
+      // Back to the pick button — the worker can simply re-pick.
+      setAttachment((current) => (current?.name === file.name ? null : current));
+    };
+    reader.readAsDataURL(file);
   }
 
-  /** Validate, persist, then show the confirmation.
-      The attachment is mandatory — a report without the photo/video is
-      rejected with a clear message. The voice note is optional: its data
-      URL rides along when one was recorded and it fits the storage cap
-      ('' from an oversized take becomes undefined, keeping the record
-      clean). Submit stays disabled while a take is still recording so a
+  /** Validate, send to the Reports API, persist, then show the
+      confirmation. The attachment is mandatory — a report without the
+      photo/video is rejected with a clear message, and submit stays
+      disabled until the picked file has been read in. The voice note is
+      optional: an oversized take (no data URL) is simply sent without the
+      clip. Submit stays disabled while a take is still recording so a
       half-captured note can never be saved.
 
-      Two stores are written:
-        1. suab.issueReports (utils/storage.js) — the device-local queue,
-           unchanged behaviour.
-        2. the SHARED defectReports collection (data/db.js) — what the
-           supervisor's Alerts screen reads live. The attachment rides as
-           METADATA ONLY (name/type/size): the picked image/video is
-           deliberately NOT uploaded (images-only upload comes later), so
-           no file data ever enters the shared DB from this form. */
+      Three things happen on submit:
+        1. the Reports API (utils/reportsApi.js) — the picked photo/video
+           (sorted by MIME type) and the voice note ride in `media` as
+           self-contained data URLs (utils/reportMedia.js);
+        2. suab.issueReports (utils/storage.js) — the device-local queue,
+           attachment METADATA ONLY;
+        3. the SHARED defectReports collection (data/db.js) — what the
+           supervisor's Alerts screen reads live, attachment METADATA ONLY
+           (name/type/size): the file itself never enters localStorage or
+           the shared DB. */
   async function handleSubmit() {
     if (inFlightRef.current) return;
     if (!attachment) {
       setError(t('attachmentRequired'));
       return;
     }
+    if (!attachment.dataUrl) return; // unreachable via the gated button
 
     // Lock synchronously: a double click must not create two reports.
     inFlightRef.current = true;
@@ -113,12 +194,23 @@ export default function ReportForm({ category, icon, title, subtitle, onBack, su
       'output-errors': 'output_error',
     }[category];
     try {
+      // LIVE API: await sendReport({
+      //   reportType,
+      //   title,
+      //   // The real media: the picked photo/video (sorted by MIME type into
+      //   // photos/videos) and the recorded voice note (audio) — see
+      //   // utils/reportMedia.js.
+      //   media: buildReportMedia({ attachment, voiceClip: voice.clip }),
+      // });
+      // DEMO MODE — local stand-in for the Reports API call: the media
+      // payload is still BUILT in the exact API shape (utils/reportMedia.js)
+      // but NOT POSTed. No network request is made. To restore live
+      // submission, comment this line and uncomment the LIVE API block
+      // above.
       await submitReport({
         reportType,
         title,
-        // Only the audio recording and the photo/video attachment are sent —
-        // no description or machine number any more.
-        media: { photos: [], videos: [], audio: [] },
+        media: buildReportMedia({ attachment, voiceClip: voice.clip }),
       });
     } catch (requestError) {
       console.error('[suab] Report submission failed:', requestError);
@@ -130,11 +222,18 @@ export default function ReportForm({ category, icon, title, subtitle, onBack, su
     }
 
     const voiceDataUrl = voice.clip?.dataUrl || undefined;
+    // Metadata only — the file itself never enters localStorage or the
+    // shared DB; it rode to the API in `media` above.
+    const attachmentMeta = {
+      name: attachment.name,
+      type: attachment.type,
+      size: attachment.size,
+    };
     // 1) Device-local queue (existing behaviour, untouched).
     const saved = saveIssueReport({
       category,
       timestamp: new Date().toISOString(),
-      attachment,
+      attachment: attachmentMeta,
       voiceNote: voiceDataUrl,
     });
     // 2) Shared DB — the supervisor sees this within ~1 s via the sync
@@ -146,7 +245,7 @@ export default function ReportForm({ category, icon, title, subtitle, onBack, su
       labourName: labour.name,
       type: category,
       voiceNote: voiceDataUrl,
-      attachment,
+      attachment: attachmentMeta,
       reportedAt: saved.timestamp,
     });
     setSubmitted(saved);
@@ -191,8 +290,9 @@ export default function ReportForm({ category, icon, title, subtitle, onBack, su
       <p className="screen__subtitle">{subtitle}</p>
 
       <div className="report__form">
-        {/* ---- attachment (MANDATORY — metadata only, nothing is uploaded).
-             Submitting without a file shows the validation message below. ---- */}
+        {/* ---- attachment (MANDATORY — read in as a data URL for the API;
+             the local records keep metadata only). Submitting without a
+             file shows the validation message below. ---- */}
         <p className="report__label">{t('addPhotoVideo')}</p>
         <input
           ref={fileInputRef}
@@ -301,7 +401,10 @@ export default function ReportForm({ category, icon, title, subtitle, onBack, su
           </div>
         )}
         <div className="report__actions">
-          <PrimaryButton onClick={handleSubmit} disabled={voice.recording || submitting}>
+          <PrimaryButton
+            onClick={handleSubmit}
+            disabled={voice.recording || submitting || readingAttachment}
+          >
             {submitting ? t('reportSubmitting') : t('submitReport')}
           </PrimaryButton>
           <button type="button" className="link-button" onClick={onBack}>

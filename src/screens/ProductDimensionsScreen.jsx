@@ -1,4 +1,3 @@
-
 /**
  * ProductDimensionsScreen.jsx — "Product Dimensions".
  *
@@ -17,20 +16,37 @@ import {
 import { useI18n } from '../i18n.jsx'
 import diagramUrl from '../assets/product-dimensions-diagram.png'
 
-/** Split dimension into number and unit. */
+const normalize = (value) =>
+  (value ?? '').toString().trim().toLowerCase()
+
+/** Return the first non-empty value among the given keys. */
+const pick = (obj, keys) =>
+  keys.map((k) => obj?.[k]).find((v) => v != null && v !== '')
+
+/** Dimension name, tolerant of different API field names. */
+const nameOf = (d) =>
+  pick(d, ['dimension_name', 'name', 'dimensionName', 'label'])
+
+/** Split dimension into number and unit (tolerant of field names). */
 function formatDimension(dimension) {
-  if (!dimension || dimension.dimension_value == null) {
+  const raw = pick(dimension, [
+    'dimension_value',
+    'value',
+    'dimensionValue',
+    'size',
+  ])
+
+  if (raw == null) {
     return { num: '—', unit: '' }
   }
 
+  const n = Number(raw)
+
   return {
-    num: String(dimension.dimension_value),
-    unit: dimension.unit ?? '',
+    num: Number.isFinite(n) ? String(n) : String(raw),
+    unit: pick(dimension, ['unit', 'dimension_unit', 'uom']) ?? '',
   }
 }
-
-const normalize = (value) =>
-  (value ?? '').toString().trim().toLowerCase()
 
 const DIMENSIONS = [
   {
@@ -68,15 +84,18 @@ const DIMENSION_ICONS = {
 function findDimension(dimensions, names) {
   for (const name of names) {
     const exact = dimensions.find(
-      (d) => normalize(d.dimension_name) === name
+      (d) => normalize(nameOf(d)) === name
     )
 
     if (exact) return exact
   }
 
   for (const name of names) {
+    // Skip very short names so 'od' / 'dia' don't match random words
+    if (name.length < 4) continue
+
     const partial = dimensions.find((d) => {
-      const candidate = normalize(d.dimension_name)
+      const candidate = normalize(nameOf(d))
 
       return (
         candidate !== '' &&
@@ -118,9 +137,16 @@ export default function ProductDimensionsScreen({
     minute: '2-digit',
   })
 
-  // Finished product from Assignments API
-  const product = assignment?.finished_products?.[0] ?? null
-  const dimensions = product?.dimensions ?? []
+  // Finished product from Assignments API (tolerant of response shape)
+  const product =
+    assignment?.finished_products?.[0] ??
+    assignment?.finished_product ??
+    assignment?.product ??
+    null
+
+  const dimensions = Array.isArray(product?.dimensions)
+    ? product.dimensions
+    : product?.product_dimensions ?? []
 
   // Resolve dimension readouts
   const readouts = DIMENSIONS.map(
@@ -257,3 +283,18 @@ export default function ProductDimensionsScreen({
     </div>
   )
 }
+
+/**
+ * MachineInputsScreen.jsx — "Machine Inputs" (redesigned for factory floor use).
+ *
+ * Design rules:
+ *  - One column, nothing side by side, so no value is ever cut off.
+ *  - Values are the biggest text on screen; labels are small and quiet.
+ *  - Large touch targets (back button and footer button are 56px tall)
+ *    so they work with gloves or dusty hands.
+ *  - Strong contrast: dark navy on white / warm cream.
+ *
+ * Needs ./machine-inputs.css (imported below).
+ * Add these i18n keys: machineInputsTitle, machineInputsSub,
+ * materialLabel, gradeLabel, specificationLabel, noInputs.
+ */

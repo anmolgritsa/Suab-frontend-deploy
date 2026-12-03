@@ -43,11 +43,27 @@
  * error+retry / empty states — never a silent blank — using the shared
  * SosAlertCard.
  *
+ * ABOVE the SOS section the screen also renders a DEMO ALERTS section —
+ * exactly three static alerts (Raw Material Defect, Output Defect, Machine
+ * Defect) built from the project's bundled assets (allotment-machine.png +
+ * demo-voice-note.mp3). Each demo card shows the alert type, the labour
+ * name, the machine number, one image (tap to open a full-screen preview)
+ * and one voice note (native <audio controls> player). Purely
+ * presentational: no API, no DB, no filters — the live feeds above are
+ * untouched.
+ *
  * UNDER the SOS section the screen renders the supervisor's ALERTS feed
  * (GET /supervisor/alerts — utils/supervisorApi.js → fetchSupervisorAlerts,
  * mapped by utils/supervisorAlertRows.js): the same three states, refetched
- * on mount, on tab focus and on a quiet 45s poll so new alerts appear
- * without a manual refresh.
+ * on mount, on tab focus and on a quiet 45s poll.
+ *
+ * DEMO MODE: both supervisor API calls (fetchEmergencyAlerts +
+ * fetchSupervisorAlerts, utils/supervisorApi.js) are commented out below
+ * and replaced by local demo feeds — the sample responses of
+ * GET /supervisor/emergency-alerts and GET /supervisor/alerts (2026-12-03),
+ * resolved after a short pause so the loading states still show. No network
+ * request is made. To restore live data, swap the marked "LIVE API" lines
+ * back (the original code is preserved as comments).
  *
  * Props:
  *  - onBack()         return to the Supervisor dashboard
@@ -63,7 +79,7 @@ import PrimaryButton from '../components/PrimaryButton.jsx';
 import Toast from '../components/Toast.jsx';
 import { useI18n } from '../i18n.jsx';
 import SosAlertCard from '../components/SosAlertCard.jsx';
-import { fetchEmergencyAlerts, fetchSupervisorAlerts } from '../utils/supervisorApi.js';
+// LIVE API: import { fetchEmergencyAlerts, fetchSupervisorAlerts } from '../utils/supervisorApi.js';
 import { groupRows, toRow } from '../utils/sosAlertRows.js';
 import {
   groupAlertRows,
@@ -77,6 +93,11 @@ import {
 } from '../data/db.js';
 import { mediaUrl } from '../data/workUploads.js';
 import { useStorageSync } from '../hooks/useStorageSync.js';
+// Demo media bundled from the project's assets folder (the same import
+// pattern the Labour Updates screen uses for its demo row) — Vite
+// fingerprints and serves both files.
+import demoImageUrl from '../assets/allotment-machine.png';
+import demoAudioUrl from '../assets/demo-voice-note.mp3';
 import {
   AlertTriangleIcon,
   ArrowLeftIcon,
@@ -86,17 +107,137 @@ import {
   MicIcon,
   PackageIcon,
   WrenchIcon,
+  XIcon,
 } from '../components/icons.jsx';
 
 // Avatar accent colors, cycled across the cards (the same soft palette the
 // dashboard's action cards use).
 const AVATAR_COLORS = ['blue', 'green', 'amber', 'purple', 'coral'];
 
+/* ### demo-data */
+// Sample response of GET /supervisor/emergency-alerts (2026-12-03) — the
+// same record shape the live endpoint sends (emergency_type, status,
+// coordinates, labour identity, current assignment). Two alerts: one active
+// accident with coordinates + assignment, one acknowledged medical without.
+const DEMO_SOS_RESPONSE = {
+  data: [
+    {
+      id: 'e7b1c2d3-0001-4a5b-8c9d-000000000001',
+      emergency_type: 'accident',
+      latitude: 28.6139,
+      longitude: 77.209,
+      status: 'active',
+      acknowledged_at: null,
+      resolved_at: null,
+      created_at: '2026-12-03T06:12:40.120+00:00',
+      labour_name: 'Ramesh Kumar',
+      employee_code: 'LAB001',
+      phone: '919876540010',
+      current_assignment: {
+        id: 'a8522eb2-0928-4a91-bafb-775fe6e32899',
+        title: 'Stainless Steel Welded Pipes',
+        machine_number: 'M-01',
+      },
+    },
+    {
+      id: 'e7b1c2d3-0002-4a5b-8c9d-000000000002',
+      emergency_type: 'medical',
+      latitude: null,
+      longitude: null,
+      status: 'acknowledged',
+      acknowledged_at: '2026-12-03T06:20:05.000+00:00',
+      resolved_at: null,
+      created_at: '2026-12-03T06:18:02.480+00:00',
+      labour_name: 'Sunita Devi',
+      employee_code: 'LAB003',
+      phone: '9876540012',
+      current_assignment: null,
+    },
+  ],
+};
+
+// Sample response of GET /supervisor/alerts (2026-12-03) — the same record
+// shape supervisorAlertRows.js maps defensively (title/type, message/body,
+// created_at, read status). Two alerts: one unread, one read.
+const DEMO_ALERTS_RESPONSE = {
+  data: [
+    {
+      id: 'f8c2d3e4-0001-4b6c-9d0e-000000000001',
+      title: 'Machine M-01 target reached',
+      message: 'Ramesh Kumar crossed 1,800 of 2,000 pcs on Stainless Steel Welded Pipes.',
+      created_at: '2026-12-03T07:05:12.000+00:00',
+      read: false,
+    },
+    {
+      id: 'f8c2d3e4-0002-4b6c-9d0e-000000000002',
+      title: 'Raw material low',
+      message: 'Steel Coil/Strip (SS 304) below 200 kg — reorder suggested.',
+      created_at: '2026-12-03T06:40:00.000+00:00',
+      read: true,
+    },
+  ],
+};
+
+// Stand-ins for the two supervisor API calls: resolve with the demo records
+// after a short delay so the loading states still show. No network request.
+function fetchDemoEmergencyAlerts() {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(DEMO_SOS_RESPONSE.data), 400);
+  });
+}
+
+function fetchDemoSupervisorAlerts() {
+  return new Promise((resolve) => {
+    setTimeout(() => resolve(DEMO_ALERTS_RESPONSE.data), 400);
+  });
+}
+/* ### endsection */
+
 // The report types → their filter chip ids (the same chips the demo
 // screen had: All / Machine / Material / Output).
 const TYPE_MACHINE = 'machine-defect';
 const TYPE_MATERIAL = 'input-errors';
 const TYPE_OUTPUT = 'output-errors';
+
+/**
+ * DEMO ALERTS — exactly three static alerts (Raw Material Defect, Output
+ * Defect, Machine Defect), all sharing the same bundled image + voice note
+ * from the project's assets folder. Names/IDs reuse the app's own demo
+ * roster (data/assignments.js) and the M-xx machine-number format, so the
+ * cards read like real reports. Purely presentational: no API, no DB.
+ */
+const DEMO_ALERTS = [
+  {
+    id: 'demo-alert-material',
+    type: TYPE_MATERIAL,
+    name: 'Sunita Devi',
+    labourId: 'SUAB-1031',
+    machineNo: 'M-02',
+    color: 'amber',
+    imageUrl: demoImageUrl,
+    audioUrl: demoAudioUrl,
+  },
+  {
+    id: 'demo-alert-output',
+    type: TYPE_OUTPUT,
+    name: 'Ramesh Kumar',
+    labourId: '9988',
+    machineNo: 'M-01',
+    color: 'blue',
+    imageUrl: demoImageUrl,
+    audioUrl: demoAudioUrl,
+  },
+  {
+    id: 'demo-alert-machine',
+    type: TYPE_MACHINE,
+    name: 'Vijay Singh',
+    labourId: 'SUAB-1055',
+    machineNo: 'M-03',
+    color: 'coral',
+    imageUrl: demoImageUrl,
+    audioUrl: demoAudioUrl,
+  },
+];
 
 /* ### helpers */
 // '2026-11-09' → 'Mon, Nov 9' — a date group's heading (the same helper the
@@ -173,6 +314,9 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
   // Transient toast after a status change.
   const [toast, setToast] = useState(null);
 
+  // The demo alert whose image is open in the full-screen preview (or null).
+  const [preview, setPreview] = useState(null);
+
   /* ### sos-feed */
   // The labourers' EMERGENCY (SOS) alerts — fetched from the supervisor API
   // (GET /supervisor/emergency-alerts, utils/supervisorApi.js) when the
@@ -205,7 +349,12 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
     const requestId = alertsRequestRef.current + 1;
     alertsRequestRef.current = requestId;
 
-    fetchSupervisorAlerts()
+    // LIVE API: fetchSupervisorAlerts()
+    // DEMO MODE — local stand-in for fetchSupervisorAlerts(): resolves with
+    // the demo records after a short pause. No network request is made. To
+    // restore live data, comment this line and uncomment the LIVE API line
+    // above.
+    fetchDemoSupervisorAlerts()
       .then((records) => {
         if (alertsRequestRef.current !== requestId) return; // a newer request exists
         const rows = (Array.isArray(records) ? records : [])
@@ -255,7 +404,12 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
     const requestId = sosRequestRef.current + 1;
     sosRequestRef.current = requestId;
 
-    fetchEmergencyAlerts()
+    // LIVE API: fetchEmergencyAlerts()
+    // DEMO MODE — local stand-in for fetchEmergencyAlerts(): resolves with
+    // the demo records after a short pause. No network request is made. To
+    // restore live data, comment this line and uncomment the LIVE API line
+    // above.
+    fetchDemoEmergencyAlerts()
       .then((records) => {
         if (sosRequestRef.current !== requestId) return; // a newer request exists
         const rows = (Array.isArray(records) ? records : [])
@@ -383,6 +537,78 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
 
       <h1 className="screen__title">{t('supAlertTitle')}</h1>
       <p className="screen__subtitle">{t('supAlertSub')}</p>
+
+      {/* DEMO ALERTS — exactly three static alerts (Raw Material Defect,
+          Output Defect, Machine Defect), each showing the alert type, the
+          labour name, the machine number, one bundled image (tap to open
+          the full-screen preview) and one bundled voice note (native
+          player). Purely presentational: no API, no DB, no filters. */}
+      <section className="supal__demo" aria-label={t('supAlertDemoHeading')}>
+        <h2 className="supal__section-heading">{t('supAlertDemoHeading')}</h2>
+
+        {DEMO_ALERTS.map((alert) => (
+          <article key={alert.id} className="supal__card supal__card--demo">
+            {/* Head — initials avatar + labour name/ID + the type badge. */}
+            <div className="supal__head">
+              <span
+                className={`supal__avatar supal__avatar--${alert.color}`}
+                aria-hidden="true"
+              >
+                {initials(alert.name)}
+              </span>
+              <span className="supal__who">
+                <strong>{alert.name}</strong>
+                <small>
+                  {alert.labourId} · {t('allotMachineNo')} {alert.machineNo}
+                </small>
+              </span>
+              <span className={`supal__type supal__type--${alert.type}`}>
+                {typeIcon(alert.type)}
+                {typeLabel(alert.type)}
+              </span>
+            </div>
+
+            {/* Machine number chip — the same chip language the SOS card
+                uses for its machine number. */}
+            <div className="supal__media">
+              <span className="supal__thumb supal__thumb--photo">
+                <WrenchIcon size={13} aria-hidden="true" />
+                {t('allotMachineNo')} {alert.machineNo}
+              </span>
+            </div>
+
+            {/* Demo image — tap to open the full-screen preview. */}
+            <button
+              type="button"
+              className="supal__img-btn"
+              aria-label={t('supAlertViewImage')}
+              onClick={() => setPreview(alert)}
+            >
+              <img
+                className="supal__img"
+                src={alert.imageUrl}
+                alt={`${alert.name} — ${t('allotMachineNo')} ${alert.machineNo}`}
+                loading="lazy"
+              />
+            </button>
+
+            {/* Demo voice note — the native player, full card width. */}
+            <div className="supal__demo-audio">
+              <span className="supal__audio-label">
+                <MicIcon size={14} aria-hidden="true" />
+                {t('supUpdatesVoiceNote')}
+              </span>
+              <audio
+                className="supal__audio-player"
+                src={alert.audioUrl}
+                controls
+                preload="metadata"
+                aria-label={`${alert.name} — ${t('supUpdatesVoiceNote')}`}
+              />
+            </div>
+          </article>
+        ))}
+      </section>
 
       <main className="supal__body">
         {/* SOS emergencies — the labourers' emergency alerts from the
@@ -669,6 +895,40 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
       />
 
       <Toast message={toast} onClose={() => setToast(null)} />
+
+      {/* Full-screen image preview — the demo alert's bundled image,
+          enlarged. A tap on the backdrop or the close button dismisses it. */}
+      {preview && (
+        <div
+          className="supal__lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('supAlertViewImage')}
+          onClick={() => setPreview(null)}
+        >
+          <button
+            type="button"
+            className="supal__lightbox-close"
+            aria-label={t('supUpdatesClose')}
+            onClick={() => setPreview(null)}
+          >
+            <XIcon size={20} aria-hidden="true" />
+          </button>
+          <figure className="supal__lightbox-figure" onClick={(e) => e.stopPropagation()}>
+            <img
+              className="supal__lightbox-img"
+              src={preview.imageUrl}
+              alt={`${preview.name} — ${t('allotMachineNo')} ${preview.machineNo}`}
+            />
+            <figcaption className="supal__lightbox-caption">
+              <strong>{preview.name}</strong>
+              <span>
+                {t('allotMachineNo')} {preview.machineNo} · {typeLabel(preview.type)}
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+      )}
     </div>
   );
 }

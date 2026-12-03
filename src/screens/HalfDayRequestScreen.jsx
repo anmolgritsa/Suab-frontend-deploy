@@ -19,6 +19,13 @@
  *   4. a success toast pops, then the screen returns to Other — whose
  *      tile shows the request's live status.
  *
+ * DEMO MODE: no API call is made from this screen — the request is filed
+ * in the SHARED data layer (data/db.js → localStorage) only. The app's
+ * cross-browser sync bridge (data/syncBridge.js), the only network path
+ * for these records, is switched OFF for the demo phase (SYNC_ENABLED =
+ * false), so nothing leaves the device. To restore live sync, set
+ * SYNC_ENABLED = true in data/syncBridge.js and run the sync server.
+ *
  * If the microphone is unavailable or permission is denied, a friendly
  * inline message appears and the back button stays available.
  */

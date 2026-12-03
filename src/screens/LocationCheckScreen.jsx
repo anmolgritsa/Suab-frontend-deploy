@@ -13,6 +13,13 @@
  * API/network failures show a friendly message with a retry button — the
  * gate never silently routes anywhere. The in-flight ref guards against
  * duplicate checks (StrictMode runs effects twice in dev).
+ *
+ * DEMO MODE: the map API call (runLocationCheck) is commented out below and
+ * replaced by a local demo verdict — the gate always answers
+ * INSIDE_GEOFENCE after a short pause, so the flow continues to the
+ * check-in page. No network request is made. To restore live validation,
+ * swap the marked "LIVE API" lines back (the original code is preserved as
+ * comments).
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -20,7 +27,10 @@ import BrandLogo from '../components/BrandLogo.jsx'
 import LanguageDropdown from '../components/LanguageDropdown.jsx'
 import PrimaryButton from '../components/PrimaryButton.jsx'
 import { useI18n } from '../i18n.jsx'
-import { runLocationCheck } from '../utils/mapApi.js'
+// LIVE API: import { runLocationCheck, MAP_STATUS } from '../utils/mapApi.js'
+// DEMO MODE — the demo verdict constant (the same value the map API sends
+// when the worker is inside the geofence).
+const MAP_STATUS = { INSIDE: 'INSIDE_GEOFENCE' }
 
 export default function LocationCheckScreen({ onResult }) {
   const { t } = useI18n()
@@ -32,7 +42,13 @@ export default function LocationCheckScreen({ onResult }) {
     inFlight.current = true
     setError('')
     try {
-      onResult(await runLocationCheck())
+      // LIVE API: onResult(await runLocationCheck())
+      // DEMO MODE — local stand-in for runLocationCheck(): always answers
+      // INSIDE_GEOFENCE after a short pause so the loading state still
+      // shows. No network request is made. To restore live validation,
+      // comment this block and uncomment the LIVE API line above.
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      onResult(MAP_STATUS.INSIDE)
     } catch {
       setError(t('locCheckFailed'))
     } finally {

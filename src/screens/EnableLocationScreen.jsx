@@ -1,6 +1,12 @@
 /**
  * EnableLocationScreen.jsx — "Location Off" (map gate LOCATION_DISABLED).
  *
+ * DEMO MODE: the map API call (runLocationCheck) is commented out below and
+ * the location check uses DEMO_LOCATION_RESPONSE instead — no request is
+ * made. To go back to the live check, delete the demo block, un-comment the
+ * runLocationCheck import and swap the call in handleTurnOn (both are marked
+ * "LIVE API" below).
+ *
  * Reuses the attendance screen's location-off design (purple theme, the
  * shared AttendanceArt). "Turn On Location" opens the device's location
  * settings; when the worker comes back the map check runs again — with
@@ -15,7 +21,34 @@ import PrimaryButton from '../components/PrimaryButton.jsx'
 import Toast from '../components/Toast.jsx'
 import AttendanceArt from '../components/AttendanceArt.jsx'
 import { useI18n } from '../i18n.jsx'
-import { MAP_STATUS, runLocationCheck } from '../utils/mapApi.js'
+// LIVE API: import { MAP_STATUS, runLocationCheck } from '../utils/mapApi.js'
+import { MAP_STATUS } from '../utils/mapApi.js'
+
+/* ###section-demo### */
+// Sample map-API verdict: the worker is inside the geofence.
+const DEMO_LOCATION_RESPONSE = {
+  status: 'INSIDE_GEOFENCE',
+  message: 'Location verified successfully.',
+}
+
+// The API's status strings → the app's MAP_STATUS values (App.jsx routes on
+// these: INSIDE → check-in, OUTSIDE → not-at-location, DISABLED → stay here).
+const DEMO_STATUS_MAP = {
+  INSIDE_GEOFENCE: MAP_STATUS.INSIDE,
+  OUTSIDE_GEOFENCE: MAP_STATUS.OUTSIDE,
+  LOCATION_DISABLED: MAP_STATUS.DISABLED,
+}
+
+// Stand-in for runLocationCheck(): resolves with the demo verdict after a
+// short pause so the "checking" state still shows. No network request.
+function runDemoLocationCheck() {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(DEMO_STATUS_MAP[DEMO_LOCATION_RESPONSE.status])
+    }, 600)
+  })
+}
+/* ###endsection */
 
 /* ###section-settings### */
 /** Best-effort jump to the device location settings (Android intent —
@@ -76,7 +109,8 @@ export default function EnableLocationScreen({ onResult }) {
     openLocationSettings()
     await waitForReturn()
     try {
-      const status = await runLocationCheck()
+      // LIVE API: const status = await runLocationCheck()
+      const status = await runDemoLocationCheck() // demo: INSIDE_GEOFENCE
       if (status === MAP_STATUS.DISABLED) {
         setToast(t('locStillOff')) // still off → stay on this screen
       } else {

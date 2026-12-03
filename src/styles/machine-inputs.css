@@ -1,0 +1,193 @@
+/* machine-inputs.css — Machine Inputs screen (Option B, bold)
+   Colour is used ONLY on text and on the highlight behind text.
+   Blue and orange are taken from the "Today's Machine" screen. */
+
+.mi-screen {
+  --mi-ink: #0f1f4a;          /* navy: headings and names */
+  --mi-muted: #55627e;        /* grey-blue: small notes */
+  --mi-line: #e6eaf1;         /* neutral hairline */
+  --mi-bg: #ffffff;
+
+  --mi-blue: #1d5fd1;
+  --mi-blue-bg: #dfeaff;
+  --mi-orange: #b35c0a;
+  --mi-orange-bg: #ffe8cc;
+
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--mi-bg);
+  color: var(--mi-ink);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.mi-screen h1,
+.mi-screen h2,
+.mi-screen dt,
+.mi-screen dd {
+  margin: 0;
+}
+
+/* ---------- Fixed top ---------- */
+.mi-fixed {
+  flex: none;
+  background: var(--mi-bg);
+  border-bottom: 1px solid var(--mi-line);
+  padding: 0 20px 16px;
+}
+
+.mi-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+}
+
+/* Back arrow row, just below the navbar */
+.mi-backbar {
+  display: flex;
+  align-items: center;
+  padding-bottom: 4px;
+}
+
+.mi-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--mi-ink);
+  cursor: pointer;
+}
+
+.mi-heading {
+  text-align: center;
+}
+
+.mi-heading__title {
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 800;
+  color: var(--mi-ink);
+}
+
+.mi-heading__sub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--mi-muted);
+}
+
+/* ---------- Centred data ---------- */
+.mi-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  padding: 24px 20px;
+}
+
+.mi-mid {
+  margin: auto;
+  width: 100%;
+  max-width: 480px;
+  text-align: center;
+}
+
+.mi-item + .mi-item {
+  margin-top: 32px;
+}
+
+/* ---------- Table: one per material ---------- */
+.mi-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+/* "Material 1" label above the table */
+.mi-item__tag {
+  caption-side: top;
+  text-align: center;
+  padding: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mi-orange);
+}
+
+.mi-row th,
+.mi-row td {
+  padding: 14px 4px;
+  border-top: 1px solid var(--mi-line);
+  vertical-align: middle;
+}
+
+.mi-row:last-child th,
+.mi-row:last-child td {
+  border-bottom: 1px solid var(--mi-line);
+}
+
+/* Material name: full-width first row */
+.mi-row--name td {
+  text-align: center;
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 800;
+  color: var(--mi-ink);
+  overflow-wrap: anywhere;
+}
+
+/* Left column: label. Right column: value. */
+.mi-row th {
+  width: 42%;
+  text-align: left;
+  font-weight: 700;
+}
+
+.mi-row td {
+  text-align: right;
+}
+
+/* The text itself carries the colour and highlight */
+.mi-row th span,
+.mi-row td span {
+  display: inline-block;
+  max-width: 100%;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.mi-row th span {
+  padding: 3px 10px;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mi-row td span {
+  padding: 5px 12px;
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.mi-row--grade span { color: var(--mi-blue);   background: var(--mi-blue-bg); }
+.mi-row--spec  span { color: var(--mi-orange); background: var(--mi-orange-bg); }
+
+.mi-empty {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--mi-muted);
+}
+
+.mi-back:focus-visible {
+  outline: 3px solid var(--mi-blue);
+  outline-offset: 2px;
+}

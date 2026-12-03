@@ -1,6 +1,13 @@
-
 /**
  * MachineAllotmentScreen.jsx — "Machine Allotment".
+ *
+ * DEMO MODE (DEMO_MODE = true below): this screen makes no API call and
+ * ignores the `assignment` prop that App.jsx fills from the Assignments API.
+ * It shows DEMO_RESPONSE's first assignment instead, and "Next" uses a demo
+ * stand-in for updateAssignmentStatus (the PATCH is commented out).
+ * To go back to live data: set DEMO_MODE to false, restore the
+ * updateAssignmentStatus import and swap the call in handleNext (both are
+ * marked "LIVE API" below).
  *
  * Step 3 of the daily flow: after checking in, the worker sees today's
  * assignment — the machine number and the job it runs — and taps Next
@@ -22,8 +29,84 @@ import {
   WrenchIcon,
 } from '../components/icons.jsx'
 import { useI18n } from '../i18n.jsx'
-import { updateAssignmentStatus } from '../utils/assignmentsApi.js'
+// LIVE API: import { updateAssignmentStatus } from '../utils/assignmentsApi.js'
 import { saveAllotment, saveAssignedQuantity } from '../utils/storage.js'
+
+/* ###section-demo### */
+// Master switch: true = demo data and no API calls, false = live behaviour.
+const DEMO_MODE = true
+
+// Sample response of the Assignments API (GET .../assignments).
+const DEMO_RESPONSE = {
+  data: [
+    {
+      id: 'a8522eb2-0928-4a91-bafb-775fe6e32899',
+      title: 'Stainless Steel Welded Pipes',
+      description: 'Grade SS 304',
+      machine_number: 'M-01',
+      product_type: 'Stainless Steel Welded Pipes',
+      quantity_target: 2000,
+      rate_per_unit: null,
+      due_date: '2026-12-01',
+      status: 'in_progress',
+      accepted_at: '2026-12-01T11:57:04.762+00:00',
+      assignment_date: '2026-12-01T11:51:49.958815+00:00',
+      supervisor: null,
+      raw_materials: [
+        {
+          id: 'e0953364-4aed-4668-bea7-de4a6c6767d0',
+          material_name: 'Steel Coil/Strip',
+          grade: 'SS 304',
+          specification: 'ASTM A240',
+          quantity: 1200,
+          quantity_unit: 'kg',
+        },
+      ],
+      finished_products: [
+        {
+          id: 'f552603c-fec3-465b-aacf-09b11133dcaa',
+          product_name: 'Stainless Steel Welded Pipes',
+          grade: 'SS 304',
+          quantity_target: 2000,
+          quantity_unit: 'pcs',
+          dimensions: [
+            {
+              id: '50f20f45-6bd5-45d1-b91c-302dbae40e7e',
+              dimension_name: 'Length',
+              dimension_value: 6,
+              unit: 'meter',
+            },
+            {
+              id: '48a672d8-74e9-4b44-9ad2-c769f88f0419',
+              dimension_name: 'Diameter',
+              dimension_value: 15,
+              unit: 'mm',
+            },
+            {
+              id: 'cb7da824-cfcd-4567-9492-c0f295f15349',
+              dimension_name: 'Thickness',
+              dimension_value: 4,
+              unit: 'mm',
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}
+
+// What the screen reads in demo mode, in the same { status, data } shape the
+// shared Assignments state uses.
+const DEMO_ASSIGNMENT = { status: 'ready', data: DEMO_RESPONSE.data[0] }
+
+// Stand-in for updateAssignmentStatus(id, status): resolves after a short
+// pause so the "starting" state still shows. No PATCH request is made.
+function demoUpdateAssignmentStatus() {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 400)
+  })
+}
+/* ###endsection */
 
 export default function MachineAllotmentScreen({
   assignment,
@@ -54,11 +137,14 @@ export default function MachineAllotmentScreen({
     minute: '2-digit',
   })
 
-  // Shared Assignments API state owned by App
-  const { status, data } = assignment ?? {
-    status: 'idle',
-    data: null,
-  }
+  // Assignments state: the demo assignment in demo mode, otherwise the
+  // shared Assignments API state owned by App.
+  const { status, data } = DEMO_MODE
+    ? DEMO_ASSIGNMENT
+    : (assignment ?? {
+        status: 'idle',
+        data: null,
+      })
 
   const [starting, setStarting] = useState(false)
   const [startFailed, setStartFailed] = useState(false)
@@ -68,7 +154,7 @@ export default function MachineAllotmentScreen({
 
   /**
    * Accept today's machine:
-   * PATCH assignment status to in_progress,
+   * (demo) mark the assignment in_progress without any request,
    * save allotment locally and move to homepage.
    */
   async function handleNext() {
@@ -89,7 +175,8 @@ export default function MachineAllotmentScreen({
     setStartFailed(false)
 
     try {
-      await updateAssignmentStatus(assignmentId, 'in_progress')
+      // LIVE API: await updateAssignmentStatus(assignmentId, 'in_progress')
+      await demoUpdateAssignmentStatus() // demo: no PATCH request
 
       startedRef.current.add(assignmentId)
 
@@ -112,7 +199,7 @@ export default function MachineAllotmentScreen({
 
       onConfirm(stamped)
     } catch {
-      // Allow retry if API request fails
+      // Allow retry if the request fails
       inFlightRef.current.delete(assignmentId)
       setStartFailed(true)
     } finally {
@@ -290,7 +377,7 @@ export default function MachineAllotmentScreen({
                 </PrimaryButton>
               </div> */}
 
-              {/* Assignment API error */}
+              {/* Assignment status error */}
               {startFailed && (
                 <p
                   className="allot__api-error"

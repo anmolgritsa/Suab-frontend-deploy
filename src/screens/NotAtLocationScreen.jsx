@@ -6,6 +6,13 @@
  * OUTSIDE_GEOFENCE verdict keeps the worker here, INSIDE_GEOFENCE continues
  * to the check-in page and LOCATION_DISABLED opens the enable-location
  * screen (all routed by App.jsx via onResult).
+ *
+ * DEMO MODE: the map API call (runLocationCheck) is commented out below and
+ * replaced by a local demo verdict — "Try Again" always answers
+ * INSIDE_GEOFENCE after a short pause, so the flow continues to the
+ * check-in page. No network request is made. To restore live validation,
+ * swap the marked "LIVE API" lines back (the original code is preserved as
+ * comments).
  */
 
 import { useState } from 'react'
@@ -15,7 +22,10 @@ import PrimaryButton from '../components/PrimaryButton.jsx'
 import Toast from '../components/Toast.jsx'
 import AttendanceArt from '../components/AttendanceArt.jsx'
 import { useI18n } from '../i18n.jsx'
-import { MAP_STATUS, runLocationCheck } from '../utils/mapApi.js'
+// LIVE API: import { MAP_STATUS, runLocationCheck } from '../utils/mapApi.js'
+// DEMO MODE — the demo verdict constants (the same values the map API
+// sends; only INSIDE is reachable in demo mode).
+const MAP_STATUS = { INSIDE: 'INSIDE_GEOFENCE', OUTSIDE: 'OUTSIDE_GEOFENCE' }
 
 export default function NotAtLocationScreen({ onResult }) {
   const { t } = useI18n()
@@ -27,7 +37,13 @@ export default function NotAtLocationScreen({ onResult }) {
     if (checking) return
     setChecking(true)
     try {
-      const status = await runLocationCheck()
+      // LIVE API: const status = await runLocationCheck()
+      // DEMO MODE — local stand-in for runLocationCheck(): always answers
+      // INSIDE_GEOFENCE after a short pause so the "checking" state still
+      // shows. No network request is made. To restore live validation,
+      // comment this block and uncomment the LIVE API line above.
+      await new Promise((resolve) => setTimeout(resolve, 400))
+      const status = MAP_STATUS.INSIDE
       if (status === MAP_STATUS.OUTSIDE) {
         setToast(t('locStillOutside')) // still outside → stay on this screen
       } else {

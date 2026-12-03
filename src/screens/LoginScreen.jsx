@@ -7,6 +7,13 @@
  * session record and routes by the day-keyed flow flags: attendance →
  * machine allotment → homepage.
  *
+ * DEMO MODE: the Supabase auth call (loginWithPhone, utils/authApi.js) is
+ * commented out below and replaced by a local demo login — any well-formed
+ * mobile number + Employee ID signs in after a short pause, so the loading
+ * state still shows. No network request is made. To restore live
+ * authentication, swap the marked "LIVE API" lines back (the original code
+ * is preserved as comments).
+ *
  * When this device already has a PIN (secureStore.hasPinAuth()), the form
  * is joined by quick-unlock options: fingerprint and Face ID (the mock
  * biometric scanners) and an "Unlock with PIN" link. Without a saved PIN
@@ -43,7 +50,7 @@ import {
 import { useI18n } from '../i18n.jsx'
 import { hasPinAuth } from '../utils/secureStore.js'
 import { checkLogin, validatePhone } from '../utils/validation.js'
-import { loginWithPhone } from '../utils/authApi.js'
+// LIVE API: import { loginWithPhone } from '../utils/authApi.js'
 
 export default function LoginScreen({
   registeredUser,
@@ -89,7 +96,13 @@ export default function LoginScreen({
     setLoading(true)
     setError(null)
     try {
-      await loginWithPhone(phoneDigits, id)
+      // LIVE API: await loginWithPhone(phoneDigits, id)
+      // DEMO MODE — local stand-in for loginWithPhone(): any well-formed
+      // mobile number + Employee ID signs in after a short pause so the
+      // loading state still shows. No network request is made. To restore
+      // live authentication, comment this block and uncomment the LIVE API
+      // line above (the original call is preserved as a comment).
+      await new Promise((resolve) => setTimeout(resolve, 400))
       onLogin(phoneDigits, id)
     } catch (err) {
       setError({ field: 'employeeId', message: err?.message })

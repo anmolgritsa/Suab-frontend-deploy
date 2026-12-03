@@ -13,6 +13,14 @@
  * While the API call is in flight the send button is disabled (no duplicate
  * alerts); a failure keeps the dialog open with a friendly message so the
  * worker can retry.
+ *
+ * DEMO MODE: the Emergency Alert API call (sendEmergencyAlert,
+ * utils/emergencyApi.js) is commented out below and replaced by a local
+ * demo send — the alert is "sent" after a short pause and the REAL SOS
+ * record still lands in the shared DB, so the supervisor's alarm + SOS
+ * screen still trip. No network request is made. To restore live alerts,
+ * swap the marked "LIVE API" lines back (the original code is preserved as
+ * comments).
  */
 
 import { useState } from 'react';
@@ -21,7 +29,10 @@ import { AlertTriangleIcon, XIcon } from './icons.jsx';
 import { getSession, saveSosEvent } from '../utils/storage.js';
 import { addSosAlert, getCurrentLabour } from '../data/db.js';
 import { getEmployeeAssignment } from '../data/assignments.js';
-import { sendEmergencyAlert, EMERGENCY_ERROR } from '../utils/emergencyApi.js';
+// LIVE API: import { sendEmergencyAlert, EMERGENCY_ERROR } from '../utils/emergencyApi.js';
+// DEMO MODE — the error-code constant is a plain object (no network); it is
+// still imported so the catch block below keeps compiling unchanged.
+import { EMERGENCY_ERROR } from '../utils/emergencyApi.js';
 
 /**
  * Props:
@@ -38,7 +49,12 @@ export default function SosButton({ onNotify }) {
     setSending(true);
     setError(null);
     try {
-      await sendEmergencyAlert('accident');
+      // LIVE API: await sendEmergencyAlert('accident')
+      // DEMO MODE — local stand-in for sendEmergencyAlert(): the alert is
+      // "sent" after a short pause so the sending state still shows. No
+      // network request is made. To restore live alerts, comment this
+      // block and uncomment the LIVE API line above.
+      await new Promise((resolve) => setTimeout(resolve, 400));
     } catch (err) {
       setSending(false);
       setError(

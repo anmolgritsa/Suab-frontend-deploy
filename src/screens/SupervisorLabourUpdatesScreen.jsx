@@ -44,9 +44,14 @@ import { DB_KEY, getUpdates } from '../data/db.js';
 import { mediaOfKind, allMediaOfKind, mediaUrl } from '../data/workUploads.js';
 import { todayKey } from '../utils/storage.js';
 import { useStorageSync } from '../hooks/useStorageSync.js';
+// Demo media bundled from the project's assets folder (same import pattern
+// as BrandLogo's suab-logo.png) — Vite fingerprints and serves both files.
+import demoVideoUrl from '../assets/demo-machine-video.mp4';
+import demoAudioUrl from '../assets/demo-voice-note.mp3';
 import {
   ArrowLeftIcon,
   CheckCircleIcon,
+  MicIcon,
   PlayIcon,
   StopIcon,
   XIcon,
@@ -55,6 +60,22 @@ import {
 // Avatar accent colors, cycled across the feed (the same soft palette the
 // dashboard's action cards use).
 const AVATAR_COLORS = ['blue', 'green', 'amber', 'purple', 'coral'];
+
+/**
+ * DEMO row — one bundled video + one bundled voice note from the project's
+ * assets folder, shown directly on screen with native playback controls.
+ * Names/IDs reuse the app's own demo roster (data/assignments.js) and the
+ * M-xx machine-number format, so the row reads like a real update.
+ */
+const DEMO_MEDIA_ROW = {
+  id: 'demo-media-1',
+  name: 'Ramesh Kumar',
+  labourId: '9988',
+  machineNo: 'M-01',
+  color: 'blue',
+  videoUrl: demoVideoUrl,
+  audioUrl: demoAudioUrl,
+};
 
 /* ### live-helpers */
 // '2026-11-09T09:15:00.000Z' → '9:15 AM' (a live update's display time).
@@ -228,6 +249,58 @@ export default function SupervisorLabourUpdatesScreen({
 
       <h1 className="screen__title">{t('supUpdatesTitle')}</h1>
       <p className="screen__subtitle">{t('supUpdatesSub')}</p>
+
+      {/* DEMO media row — one bundled video + one bundled voice note,
+          playable directly on screen (native controls), labelled with the
+          labour name and machine number. Static content: no API, no DB. */}
+      <section className="supu__demo" aria-label={t('supUpdatesDemoMedia')}>
+        <div className="supu__row supu__row--demo">
+          <span
+            className={`supu__avatar supu__avatar--${DEMO_MEDIA_ROW.color}`}
+            aria-hidden="true"
+          >
+            {initials(DEMO_MEDIA_ROW.name)}
+          </span>
+          <span className="supu__text">
+            <strong>{DEMO_MEDIA_ROW.name}</strong>
+            <small>
+              {DEMO_MEDIA_ROW.labourId} · {t('allotMachineNo')}{' '}
+              {DEMO_MEDIA_ROW.machineNo}
+            </small>
+          </span>
+          <span className="supu__badge supu__badge--on">
+            <CheckCircleIcon size={12} aria-hidden="true" />
+            {t('supUpdatesSubmitted')}
+          </span>
+        </div>
+
+        {DEMO_MEDIA_ROW.videoUrl ? (
+          <video
+            className="supu__media-video supu__media-video--demo"
+            src={DEMO_MEDIA_ROW.videoUrl}
+            controls
+            playsInline
+            preload="metadata"
+            aria-label={`${DEMO_MEDIA_ROW.name} — ${t('allotMachineNo')} ${DEMO_MEDIA_ROW.machineNo}`}
+          />
+        ) : null}
+
+        {DEMO_MEDIA_ROW.audioUrl ? (
+          <div className="supu__audio">
+            <span className="supu__audio-label">
+              <MicIcon size={14} aria-hidden="true" />
+              {t('supUpdatesVoiceNote')}
+            </span>
+            <audio
+              className="supu__audio-player"
+              src={DEMO_MEDIA_ROW.audioUrl}
+              controls
+              preload="metadata"
+              aria-label={`${DEMO_MEDIA_ROW.name} — ${t('supUpdatesVoiceNote')}`}
+            />
+          </div>
+        ) : null}
+      </section>
 
       <main className="supu__body">
         {groups.length === 0 ? (

@@ -1,21 +1,22 @@
 /**
  * SupervisorAttendanceScreen.jsx — "Attendance" (supervisor workflow).
  *
- * Opened from the Supervisor dashboard's "Attendance" action card
- * (App.jsx routes the supervisor here). Shows who checked in on a chosen
- * day, with live data from the supervisor's Supabase edge function:
+ * DEMO MODE: this version does NOT call the Supabase edge function. The
+ * response of
  *
  *   GET {VITE_SUPABASE_URL}/functions/v1/supervisor/labourers-checkin
- *       ?date=YYYY-MM-DD            (omitted → today)
- *   Authorization: Bearer <supervisor access token>
+ *       ?date=YYYY-MM-DD
  *
- * The API answers with every labourer's record for that day (labour_name,
- * employee_code, check_in, status…) plus a summary ({ total_labourers,
- * checked_in, not_checked_in }) that feeds the two stat chips above the
- * roster. The sheet is fetched when the page opens and whenever the
- * selected day changes — including navigating back to the page (App
- * remounts the screen on every navigation). No polling, no automatic
- * refresh: every call is a page open or an explicit day change / retry.
+ * is embedded below as DEMO_RESPONSE (the 2026-12-03 sample). To go back to
+ * live data, delete the demo block and restore the original import:
+ *
+ *   import { fetchLabourersCheckIn, SUPERVISOR_ERROR }
+ *     from '../utils/supervisorApi.js';
+ *
+ * Opened from the Supervisor dashboard's "Attendance" action card
+ * (App.jsx routes the supervisor here). Shows who checked in on a chosen
+ * day. The sheet is loaded when the page opens and whenever the selected
+ * day changes. No polling, no automatic refresh.
  *
  * Layout (unchanged):
  *   1. top bar      SUAB company logo + language dropdown
@@ -50,16 +51,122 @@ import SupervisorBottomNav from '../components/SupervisorBottomNav.jsx';
 import { useI18n } from '../i18n.jsx';
 import { formatTime12h, todayKey } from '../utils/storage.js';
 import {
-  fetchLabourersCheckIn,
-  SUPERVISOR_ERROR,
-} from '../utils/supervisorApi.js';
-import {
   ArrowLeftIcon,
   CheckCircleIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ClockIcon,
 } from '../components/icons.jsx';
+
+/* ### demo-data */
+// The sample API response (GET .../supervisor/labourers-checkin?date=2026-12-03).
+const DEMO_RESPONSE = {
+  data: [
+    {
+      id: 'd76c9baa-8457-44cd-a8e6-27af54569fd9',
+      labour_name: 'Ramesh Kumar',
+      employee_code: 'LAB001',
+      phone: '919876540010',
+      date: '2026-12-03',
+      check_in: '2026-12-03T06:09:01.523+00:00',
+      check_out: '',
+      status: 'present',
+      attendance_id: 'c32bfd05-295a-4328-97ae-7cdf1db4589e',
+    },
+    {
+      id: '09975b3d-d5ff-4580-a764-a51e05748f0f',
+      labour_name: 'Amit Sharma',
+      employee_code: 'LAB002',
+      phone: '9876540011',
+      date: '2026-12-03',
+      check_in: '',
+      check_out: '',
+      status: null,
+      attendance_id: null,
+    },
+    {
+      id: 'd62ced45-7143-4853-bc5e-b8c0cb583115',
+      labour_name: 'Sunita Devi',
+      employee_code: 'LAB003',
+      phone: '9876540012',
+      date: '2026-12-03',
+      check_in: '',
+      check_out: '',
+      status: null,
+      attendance_id: null,
+    },
+    {
+      id: 'c090a751-1fbd-42cb-b887-6360eecda0f9',
+      labour_name: 'Vijay Singh',
+      employee_code: 'LAB004',
+      phone: '9876540013',
+      date: '2026-12-03',
+      check_in: '',
+      check_out: '',
+      status: null,
+      attendance_id: null,
+    },
+    {
+      id: 'ea22d6c3-102a-4f9a-88a9-757d987d5e9b',
+      labour_name: 'Pooja Patel',
+      employee_code: 'LAB005',
+      phone: '9876540014',
+      date: '2026-12-03',
+      check_in: '',
+      check_out: '',
+      status: null,
+      attendance_id: null,
+    },
+  ],
+  summary: {
+    date: '2026-12-03',
+    total_labourers: 5,
+    checked_in: 1,
+    not_checked_in: 4,
+  },
+};
+
+// Stand-in for fetchLabourersCheckIn(date): resolves with the demo response
+// after a short delay so the loading state still shows. The sample holds
+// check-ins for 2026-12-03 only; every other day returns the same labourers
+// with no attendance records.
+function fetchDemoLabourers(date) {
+  return new Promise((resolve) => {
+    setTimeout(() => {
+      const isSampleDay = date === DEMO_RESPONSE.summary.date;
+      const labourers = DEMO_RESPONSE.data.map((record) =>
+        isSampleDay
+          ? record
+          : {
+              ...record,
+              date,
+              check_in: '',
+              check_out: '',
+              status: null,
+              attendance_id: null,
+            },
+      );
+      const summary = isSampleDay
+        ? DEMO_RESPONSE.summary
+        : {
+            date,
+            total_labourers: labourers.length,
+            checked_in: 0,
+            not_checked_in: labourers.length,
+          };
+      resolve({
+        labourers,
+        // Mapped to the { total, present, absent } shape this screen reads.
+        summary: {
+          total: summary.total_labourers,
+          present: summary.checked_in,
+          absent: summary.not_checked_in,
+        },
+      });
+    }, 400);
+  });
+}
+/* ### endsection */
 
 /* ### data-helpers */
 // Avatar accent colors, cycled across the roster (the same soft palette the
@@ -114,11 +221,11 @@ export default function SupervisorAttendanceScreen({
   // Day offset from today for the selected date (0 = today, -1 = yesterday).
   const [dayOffset, setDayOffset] = useState(0);
 
-  // The API state for the selected day:
+  // The state for the selected day:
   //   { status: 'loading' | 'ready' | 'empty' | 'error',
   //     labourers: [<roster rows>], summary: { total, present, absent } | null }
-  // 'empty' is the API answering with no labourers at all; 'error' covers
-  // network failures, 5xx responses and a missing/expired session.
+  // 'empty' is a response with no labourers at all; 'error' covers a failed
+  // load.
   const [sheet, setSheet] = useState({
     status: 'loading',
     labourers: [],
@@ -133,16 +240,15 @@ export default function SupervisorAttendanceScreen({
   const requestRef = useRef(0);
 
   /* ### fetch */
-  // Load the selected day from the supervisor API. Runs on mount (the page
-  // open — including navigating back to it, since App remounts the screen),
-  // on every day change and on retry. No polling, no automatic refresh.
-  // The 'loading' reset itself lives in the event handlers (chooseDay /
-  // retry) and the initial state — not here.
+  // Load the selected day (demo data here). Runs on mount, on every day
+  // change and on retry. No polling, no automatic refresh. The 'loading'
+  // reset itself lives in the event handlers (chooseDay / retry) and the
+  // initial state — not here.
   useEffect(() => {
     const requestId = requestRef.current + 1;
     requestRef.current = requestId;
 
-    fetchLabourersCheckIn(keyForOffset(dayOffset))
+    fetchDemoLabourers(keyForOffset(dayOffset))
       .then(({ labourers, summary }) => {
         if (requestRef.current !== requestId) return; // a newer day was picked
         const rows = labourers.map(toRow);
@@ -152,9 +258,8 @@ export default function SupervisorAttendanceScreen({
           summary,
         });
       })
-      .catch((error) => {
+      .catch(() => {
         if (requestRef.current !== requestId) return;
-        if (error?.code !== SUPERVISOR_ERROR.API) return; // stale request too
         setSheet({ status: 'error', labourers: [], summary: null });
       });
   }, [dayOffset, reloadToken]);
@@ -172,8 +277,8 @@ export default function SupervisorAttendanceScreen({
   }
 
   // Switch the displayed day: reset to the loading sheet and let the fetch
-  // effect re-run for that date (the API takes the day as its ?date=
-  // parameter). The strip never moves into the future past today.
+  // effect re-run for that date. The strip never moves into the future past
+  // today.
   function chooseDay(nextOffset) {
     setDayOffset(Math.min(nextOffset, 0));
     setSheet({ status: 'loading', labourers: [], summary: null });
@@ -200,8 +305,8 @@ export default function SupervisorAttendanceScreen({
     };
   });
 
-  // Stat chips: the API's summary when it sent one, else counted from the
-  // rows themselves. Shown once the sheet has data (ready or empty).
+  // Stat chips: the summary when one was sent, else counted from the rows
+  // themselves. Shown once the sheet has data (ready or empty).
   const totalEmployees =
     sheet.summary?.total ?? sheet.labourers.length;
   const totalPresent =
@@ -232,7 +337,7 @@ export default function SupervisorAttendanceScreen({
 
       <main className="supat__body">
         {/* Date switcher — prev/next arrows + a strip of day chips. Each
-            tap re-fetches that day's sheet from the API. */}
+            tap re-loads that day's sheet. */}
         <div className="supat__dates">
           <button
             type="button"
@@ -270,7 +375,7 @@ export default function SupervisorAttendanceScreen({
           </button>
         </div>
 
-        {/* Day summary — the API's Total Present / Total Employees counts. */}
+        {/* Day summary — Total Present / Total Employees counts. */}
         {showStats && (
           <div className="supat__summary">
             <div className="supat__stat supat__stat--present">

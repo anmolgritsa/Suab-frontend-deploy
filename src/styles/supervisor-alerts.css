@@ -602,3 +602,173 @@
 .sos-home-card__remove:active {
   background: #f9d2dc;
 }
+
+/* ---- demo alerts section (above the SOS feed) ----
+   Exactly three static alerts (Raw Material Defect / Output Defect /
+   Machine Defect) built from the project's bundled assets. Scoped to
+   .supal__demo* so no shared rule is touched; the card reuses .supal__card
+   and only softens it so the demo reads as a preview, not a live report. */
+.supal__demo {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.supal__card--demo {
+  gap: 8px;
+  padding: 12px;
+  background: #f7f9fc;
+  box-shadow: none;
+}
+
+/* ---- demo image: tap to open the full-screen preview ---- */
+.supal__img-btn {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  overflow: hidden;
+  cursor: zoom-in;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.supal__img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+}
+
+/* ---- demo voice-note block: mic label above the native player ----
+   The same language as the Labour Updates demo (.supu__audio). */
+.supal__demo-audio {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--radius-input);
+  background: var(--card);
+  border: 1.5px solid var(--border);
+}
+
+.supal__audio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #7c8aa5;
+}
+
+/* The demo player spans the full card width (the live feed's player caps
+   at 240px) so the seek bar is usable on a phone. */
+.supal__demo-audio .supal__audio-player {
+  width: 100%;
+  max-width: 100%;
+  height: 36px;
+}
+
+/* ---- full-screen image preview (lightbox) ----
+   A tap on the backdrop or the close button dismisses it. Same overlay
+   language as the Labour Updates viewer (.supu__modal): fixed, dark
+   backdrop, centered content, z-index 60. */
+.supal__lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  background: rgba(23, 35, 59, 0.72);
+}
+
+.supal__lightbox-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+.supal__lightbox-close:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.supal__lightbox-figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: min(420px, 86vw);
+}
+
+.supal__lightbox-img {
+  display: block;
+  width: 100%;
+  max-height: 62vh;
+  object-fit: contain;
+  border-radius: 14px;
+  box-shadow: 0 18px 40px rgba(23, 35, 59, 0.35);
+}
+
+.supal__lightbox-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  color: #ffffff;
+  text-align: center;
+}
+
+.supal__lightbox-caption strong {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.supal__lightbox-caption span {
+  font-size: 12.5px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+/* ---- small phones: tighten the demo cards so nothing overflows ----
+   The same 360px breakpoint the rest of the app uses. */
+@media (max-width: 360px) {
+  .supal__card--demo {
+    padding: 10px;
+  }
+
+  .supal__img {
+    height: 130px;
+  }
+
+  .supal__lightbox {
+    padding: 16px;
+  }
+
+  .supal__lightbox-img {
+    max-height: 56vh;
+  }
+}

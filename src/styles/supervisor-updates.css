@@ -198,6 +198,60 @@
   background: #0b1220;
 }
 
+/* ---- demo media row: one bundled video + one bundled voice note ----
+   Static demo content shown above the live feed. Scoped to .supu__demo*
+   so no shared rule is touched. */
+.supu__demo {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+/* The demo row reuses .supu__row; this only softens its shadow so the
+   card reads as a preview, not a live submission. */
+.supu__row--demo {
+  box-shadow: none;
+  background: #f7f9fc;
+}
+
+/* The demo video gets the full card width (the live feed's inline videos
+   cap at 260px; the demo is the screen's featured media). */
+.supu__media-video--demo {
+  max-width: 100%;
+}
+
+/* Voice-note block: a small mic label above the native audio player. */
+.supu__audio {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 14px;
+  border-radius: var(--radius-input);
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-card);
+}
+
+.supu__audio-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #7c8aa5;
+}
+
+/* Native audio controls, full width and touch-friendly on mobile. */
+.supu__audio-player {
+  width: 100%;
+  height: 36px;
+}
+
 /* Empty state — no real submissions yet (no demo rows are shown). */
 .supu__empty {
   margin: 24px 0;

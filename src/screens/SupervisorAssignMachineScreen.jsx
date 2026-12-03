@@ -1,30 +1,45 @@
 /**
  * SupervisorAssignMachineScreen.jsx — "Assign Machine" (supervisor workflow).
  *
+ * DEMO MODE: this version makes NO API calls. The three supervisor API
+ * functions are replaced by local stand-ins that use the data embedded in
+ * the "demo-data" block below:
+ *
+ *   labourers-checkin   → DEMO_LABOURERS_RESPONSE   (employee roster)
+ *   finished-products   → DEMO_PRODUCTS_RESPONSE    (catalogue dropdowns)
+ *   POST assignments    → createDemoAssignment()    (simulated success)
+ *
+ * To go back to live data, delete the demo block and restore the original
+ * import:
+ *
+ *   import {
+ *     createSupervisorAssignment,
+ *     fetchFinishedProducts,
+ *     fetchLabourersCheckIn,
+ *   } from '../utils/supervisorApi.js';
+ *
  * Opened from the Supervisor dashboard's "Assign Machine" action card
  * (App.jsx routes Employee ID 9977 here). The supervisor picks a worker and
  * a machine, picks a catalogue product — the job, raw-material and
- * finished-product fields auto-fill from the finished-products API and stay
+ * finished-product fields auto-fill from the finished-products data and stay
  * editable — previews the assignment and confirms it.
  *
  * Layout, top to bottom:
  *   1. top bar      SUAB company logo + language dropdown
  *   2. back chip    round back button → the supervisor dashboard
  *   3. title        "Assign Machine" + one-line hint
- *   4. live data    both Supervisor APIs (utils/supervisorApi.js) load on
- *                   open: labourers-checkin fills the employee roster,
- *                   finished-products fills the catalogue dropdown right
+ *   4. data         the labourers fill the employee roster and the
+ *                   finished-products fill the catalogue dropdown right
  *                   after the labour list plus the product/material
- *                   dropdowns —
- *                   picking a catalogue product auto-fills the whole form
- *                   (the job, raw materials, product + dimensions) and
- *                   everything stays editable. Each API-fed section has
- *                   its own loading / error / empty state; no demo data
- *   5. employees    compact roster of today's labourers (the
- *                   labourers-checkin API) — avatar, name, employee code,
- *                   phone and a status badge (green "Assigned · M-xx" /
- *                   "Checked In" / amber "Not Checked In"); tapping a row
- *                   selects the worker
+ *                   dropdowns — picking a catalogue product auto-fills the
+ *                   whole form (the job, raw materials, product +
+ *                   dimensions) and everything stays editable. Each
+ *                   data-fed section has its own loading / error / empty
+ *                   state
+ *   5. employees    compact roster of today's labourers — avatar, name,
+ *                   employee code, phone and a status badge (green
+ *                   "Assigned · M-xx" / "Checked In" / amber "Not Checked
+ *                   In"); tapping a row selects the worker
  *   6. machine      Machine 01–04 dropdown, color-coded by status
  *                   (Available / Assigned / Maintenance) — the first
  *                   available machine is auto-suggested; a worker who is
@@ -46,16 +61,13 @@
  *                   alerts screen
  *
  * Submission: the form is validated first (required fields are marked
- * inline), then POSTed through the supervisor API client
- * (utils/supervisorApi.js createSupervisorAssignment → POST
- * /supervisor/assignments) with the same Supabase session the login and
- * map gate use; the payload carries the selected labourer's API id as
- * labour_id. On success the assignment is also written to
- * the local store (data/assignments.js) so the labour home's assigned-job
- * banner and the history section keep working, the machine's status flips
- * to 'assigned' (freeing the worker's previous machine on a reassign), and
- * the form resets. An API failure shows the error toast and keeps the form
- * intact for a retry.
+ * inline), then "sent" through createDemoAssignment (no network request;
+ * the payload is built exactly as the real API expects it and logged to the
+ * console). On success the assignment is written to the local store
+ * (data/assignments.js) so the labour home's assigned-job banner and the
+ * history section keep working, the machine's status flips to 'assigned'
+ * (freeing the worker's previous machine on a reassign), and the form
+ * resets.
  *
  * Props:
  *  - onBack()         return to the Supervisor dashboard
@@ -83,11 +95,6 @@ import {
   setMachineStatus,
 } from '../data/assignments.js';
 import {
-  createSupervisorAssignment,
-  fetchFinishedProducts,
-  fetchLabourersCheckIn,
-} from '../utils/supervisorApi.js';
-import {
   ArrowLeftIcon,
   ChevronDownIcon,
   CogIcon,
@@ -96,6 +103,187 @@ import {
   XIcon,
 } from '../components/icons.jsx';
 
+/* ### demo-data */
+// Sample response of GET .../supervisor/labourers-checkin (2026-12-03).
+const DEMO_LABOURERS_RESPONSE = {
+  data: [
+    {
+      id: 'd76c9baa-8457-44cd-a8e6-27af54569fd9',
+      labour_name: 'Ramesh Kumar',
+      employee_code: 'LAB001',
+      phone: '919876540010',
+      date: '2026-12-03',
+      check_in: '2026-12-03T06:09:01.523+00:00',
+      check_out: '',
+      status: 'present',
+      attendance_id: 'c32bfd05-295a-4328-97ae-7cdf1db4589e',
+    },
+    {
+      id: '09975b3d-d5ff-4580-a764-a51e05748f0f',
+      labour_name: 'Amit Sharma',
+      employee_code: 'LAB002',
+      phone: '9876540011',
+      date: '2026-12-03',
+      check_in: '',
+      check_out: '',
+      status: null,
+      attendance_id: null,
+    },
+    {
+      id: 'd62ced45-7143-4853-bc5e-b8c0cb583115',
+      labour_name: 'Sunita Devi',
+      employee_code: 'LAB003',
+      phone: '9876540012',
+      date: '2026-12-03',
+      check_in: '',
+      check_out: '',
+      status: null,
+      attendance_id: null,
+    },
+    {
+      id: 'c090a751-1fbd-42cb-b887-6360eecda0f9',
+      labour_name: 'Vijay Singh',
+      employee_code: 'LAB004',
+      phone: '9876540013',
+      date: '2026-12-03',
+      check_in: '',
+      check_out: '',
+      status: null,
+      attendance_id: null,
+    },
+    {
+      id: 'ea22d6c3-102a-4f9a-88a9-757d987d5e9b',
+      labour_name: 'Pooja Patel',
+      employee_code: 'LAB005',
+      phone: '9876540014',
+      date: '2026-12-03',
+      check_in: '',
+      check_out: '',
+      status: null,
+      attendance_id: null,
+    },
+  ],
+  summary: {
+    date: '2026-12-03',
+    total_labourers: 5,
+    checked_in: 1,
+    not_checked_in: 4,
+  },
+};
+
+// Sample response of GET .../supervisor/finished-products.
+const DEMO_PRODUCTS_RESPONSE = {
+  data: [
+    {
+      id: 'f51da076-a299-4047-a80b-4bccffd3c2e5',
+      product_name: 'Stainless Steel Welded Pipes',
+      grade: 'SS 304',
+      quantity_target: 2000,
+      quantity_unit: 'pcs',
+      created_at: '2026-12-01T08:46:20.823292+00:00',
+      raw_materials: [
+        {
+          id: '4b43017f-a0ce-4e35-bbc3-216b599f8910',
+          material_name: 'Steel Coil/Strip',
+          grade: 'SS 304',
+          specification: 'ASTM A240',
+          quantity: 1200,
+          quantity_unit: 'kg',
+        },
+      ],
+      dimensions: [],
+    },
+    {
+      id: 'f552603c-fec3-465b-aacf-09b11133dcaa',
+      product_name: 'Stainless Steel Welded Pipes',
+      grade: 'SS 304',
+      quantity_target: 2000,
+      quantity_unit: 'pcs',
+      created_at: '2026-12-01T11:51:49.958815+00:00',
+      raw_materials: [
+        {
+          id: 'e0953364-4aed-4668-bea7-de4a6c6767d0',
+          material_name: 'Steel Coil/Strip',
+          grade: 'SS 304',
+          specification: 'ASTM A240',
+          quantity: 1200,
+          quantity_unit: 'kg',
+        },
+      ],
+      dimensions: [
+        {
+          id: '50f20f45-6bd5-45d1-b91c-302dbae40e7e',
+          dimension_name: 'Length',
+          dimension_value: 6,
+          unit: 'meter',
+        },
+        {
+          id: '48a672d8-74e9-4b44-9ad2-c769f88f0419',
+          dimension_name: 'Diameter',
+          dimension_value: 15,
+          unit: 'mm',
+        },
+        {
+          id: 'cb7da824-cfcd-4567-9492-c0f295f15349',
+          dimension_name: 'Thickness',
+          dimension_value: 4,
+          unit: 'mm',
+        },
+      ],
+    },
+    {
+      id: '15ec17f3-3761-4d49-bf98-b826882f8584',
+      product_name: 'Stainless Steel Welded Pipes',
+      grade: 'SS 304',
+      quantity_target: 2000,
+      quantity_unit: 'pcs',
+      created_at: '2026-12-03T09:23:56.069109+00:00',
+      raw_materials: [
+        {
+          id: '1c58d245-6553-4789-8a27-0c41cdacfc4e',
+          material_name: 'Steel Coil/Strip',
+          grade: 'SS 304',
+          specification: 'ASTM A240',
+          quantity: 1200,
+          quantity_unit: 'kg',
+        },
+      ],
+      dimensions: [],
+    },
+  ],
+  count: 3,
+  limit: 200,
+  offset: 0,
+};
+
+// Small delay so the loading states still show; nothing is fetched.
+const DEMO_DELAY_MS = 400;
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+// Stand-in for fetchLabourersCheckIn(): resolves { labourers, summary }.
+async function fetchLabourersCheckIn() {
+  await wait(DEMO_DELAY_MS);
+  return {
+    labourers: DEMO_LABOURERS_RESPONSE.data,
+    summary: DEMO_LABOURERS_RESPONSE.summary,
+  };
+}
+
+// Stand-in for fetchFinishedProducts(): resolves the catalogue array.
+async function fetchFinishedProducts() {
+  await wait(DEMO_DELAY_MS);
+  return DEMO_PRODUCTS_RESPONSE.data;
+}
+
+// Stand-in for createSupervisorAssignment(payload): no request is sent, the
+// assignment is "accepted" after a short delay.
+async function createSupervisorAssignment(payload) {
+  await wait(DEMO_DELAY_MS);
+  console.info('[demo] assignment payload (not sent):', payload);
+  return { ok: true, demo: true };
+}
+/* ### endsection */
+
 /* Unit dropdown options — the app's "predefined options, no typing"
    convention for enumerated fields. */
 const MATERIAL_UNITS = ['kg', 't', 'm', 'pcs', 'l'];
@@ -103,7 +291,7 @@ const PRODUCT_UNITS = ['pcs', 'kg', 't', 'm'];
 const DIMENSION_UNITS = ['mm', 'cm', 'm', 'in'];
 
 /* Blank rows for the two repeaters (and a dimension row). Material and
-   product names start empty — the supervisor picks from the API's lists. */
+   product names start empty — the supervisor picks from the catalogue's lists. */
 const emptyMaterial = () => ({
   materialName: '',
   grade: '',
@@ -151,11 +339,10 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
   const [previewing, setPreviewing] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
-  // Live data from the Supervisor API, fetched automatically when the
-  // screen opens: the labourers with their attendance details (the employee
-  // list) and the finished-product catalogue (the product + raw-material
-  // sections). Each has its own loading / error state so one failing call
-  // never blocks the other.
+  // Demo data, loaded when the screen opens: the labourers with their
+  // attendance details (the employee list) and the finished-product
+  // catalogue (the product + raw-material sections). Each has its own
+  // loading / error state so one failing load never blocks the other.
   const [labourers, setLabourers] = useState([]);
   const [labourersLoading, setLabourersLoading] = useState(true);
   const [labourersError, setLabourersError] = useState(null);
@@ -163,17 +350,16 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
   const [productsLoading, setProductsLoading] = useState(true);
   const [productsError, setProductsError] = useState(null);
   // The catalogue dropdown right after the labour list: which finished
-  // product (by API id — names can repeat) the supervisor picked to
-  // auto-fill.
+  // product (by id — names can repeat) the supervisor picked to auto-fill.
   const [catalogueId, setCatalogueId] = useState('');
 
   /* ### remote data */
-  // Both lists load on mount (screens remount on navigation, so every visit
-  // fetches fresh data). State is only updated from the promise callbacks —
-  // nothing is set synchronously in the effect body — and the loading flags
-  // start as true from useState. The Retry buttons bump a token to re-run
-  // the matching fetch; each request carries a cancelled guard so a stale
-  // response never overwrites a newer one.
+  // Both lists load on mount (screens remount on navigation). State is only
+  // updated from the promise callbacks — nothing is set synchronously in
+  // the effect body — and the loading flags start as true from useState.
+  // The Retry buttons bump a token to re-run the matching load; each request
+  // carries a cancelled guard so a stale response never overwrites a newer
+  // one.
   const [labourersToken, setLabourersToken] = useState(0);
   const [productsToken, setProductsToken] = useState(0);
 
@@ -218,7 +404,7 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
   }, [t, productsToken]);
 
   // Retry handlers — event handlers, so they may set state synchronously;
-  // the token bump re-runs the matching fetch effect.
+  // the token bump re-runs the matching load effect.
   const loadLabourers = useCallback(() => {
     setLabourersLoading(true);
     setLabourersError(null);
@@ -260,9 +446,9 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
         : t('supAssignStAvailable');
   }
 
-  // The labourers from the API with each worker's current assignment
-  // attached — the badge ("Assigned · M-02"), the attendance badge and the
-  // reassign note all read from it.
+  // The labourers with each worker's current assignment attached — the
+  // badge ("Assigned · M-02"), the attendance badge and the reassign note
+  // all read from it.
   const employeeRows = labourers.map((labourer) => ({
     id: labourer.id,
     name: labourer.labour_name,
@@ -276,10 +462,10 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
   const selectedRow = employeeRows.find((row) => row.id === selectedEmployeeId) ?? null;
   const reassigning = Boolean(selectedRow?.assignment);
 
-  // Dropdown options built from the finished-products API — the material
-  // names, product names and units are the catalogue's real values (no
-  // hardcoded lists). Units merge the API's values with the standard ones
-  // so a prefilled catalogue unit always has its option.
+  // Dropdown options built from the finished-products catalogue — the
+  // material names, product names and units are the catalogue's real values
+  // (no hardcoded lists). Units merge the catalogue's values with the
+  // standard ones so a prefilled catalogue unit always has its option.
   const materialOptions = [
     ...new Set(
       products
@@ -312,10 +498,10 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
   // never shown on this screen.
   const recentAssignments = assignments.filter((item) => !item.demo).slice(0, 4);
 
-  /* ### finished products (API catalogue) */
+  /* ### finished products (catalogue) */
   // Picking a catalogue product auto-fills the row — grade, target quantity,
   // unit and its dimensions — and prefills the raw-materials section with
-  // the product's associated raw materials (the API's raw_materials[]).
+  // the product's associated raw materials (the record's raw_materials[]).
   // The catalogue's quantities are only a starting point: everything stays
   // editable afterwards.
   function handleProductSelect(index, productName) {
@@ -359,7 +545,7 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
 
   /* ### catalogue auto-fill (above the raw materials) */
   // Picking a finished product from the dropdown above the raw materials
-  // fills the whole form from the fetched record — job title, description
+  // fills the whole form from the record — job title, description
   // (composed from the record's grade + dimensions), product type, target
   // quantity, the raw-material rows and the finished-product row with its
   // dimensions.
@@ -576,10 +762,10 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
   }
 
   /* ### payload */
-  // The supervisor assignments API body — exactly the shape the edge
-  // function accepts. labour_id is the selected labourer's API id; empty
-  // dimension rows are dropped; rate_per_unit and supervisor stay null
-  // when left blank.
+  // The assignments API body — exactly the shape the edge function accepts
+  // (kept identical so switching back to the live API needs no changes).
+  // labour_id is the selected labourer's id; empty dimension rows are
+  // dropped; rate_per_unit and supervisor stay null when left blank.
   function buildPayload() {
     const job = resolvedJob();
     return {
@@ -634,8 +820,8 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
     try {
       await createSupervisorAssignment(buildPayload());
     } catch (error) {
-      // The API failed (network / auth / server) — surface the message and
-      // keep the form intact so the supervisor can retry.
+      // The (demo) submit failed — surface the message and keep the form
+      // intact so the supervisor can retry.
       setToast(error.message || t('supAssignApiError'));
       setSubmitting(false);
       return;
@@ -704,8 +890,8 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
       <main className="supa__body">
         {!previewing ? (
           <>
-            {/* 1. Employee roster — the labourers from the API; tap a row
-                to select the worker. */}
+            {/* 1. Employee roster — the labourers; tap a row to select the
+                worker. */}
             <section>
               <h2 className="supa__heading">{t('supAssignEmployee')}</h2>
               {labourersLoading ? (
@@ -757,8 +943,8 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
             </section>
             {/* 2. Finished-product catalogue — the dropdown right after the
                 labour list. Picking a product auto-fills the whole form from
-                the fetched record (job details, raw materials, finished
-                product + dimensions); everything stays editable. */}
+                the record (job details, raw materials, finished product +
+                dimensions); everything stays editable. */}
             <section>
               <label className="supa__label" htmlFor="supa-catalogue">
                 {t('supAssignCatalogueLabel')}
@@ -834,8 +1020,8 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
                 </p>
               )}
             </section>
-            {/* 4. Raw materials — repeatable rows, each matching the API's
-                raw_materials[] entry. */}
+            {/* 4. Raw materials — repeatable rows, each matching the
+                record's raw_materials[] entry. */}
             <section>
               <h2 className="supa__heading">{t('supAssignMaterials')}</h2>
               {productsLoading && <p className="supa__state">{t('supAssignLoading')}</p>}
@@ -937,7 +1123,7 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
               </button>
             </section>
             {/* 5. Finished products — repeatable cards, each with a nested
-                dimensions list (the API's finished_products[].dimensions[]). */}
+                dimensions list (the record's finished_products[].dimensions[]). */}
             <section>
               <h2 className="supa__heading">{t('supAssignProducts')}</h2>
               {productsLoading && <p className="supa__state">{t('supAssignLoading')}</p>}
@@ -1202,7 +1388,7 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
           </section>
         )}
 
-            {/* 9. Recent assignments — everything confirmed on this screen
+        {/* 9. Recent assignments — everything confirmed on this screen
             (the demo seeds are never shown). */}
         <section>
           <h2 className="supa__heading">{t('supAssignHistory')}</h2>

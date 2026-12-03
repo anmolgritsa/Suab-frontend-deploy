@@ -99,7 +99,8 @@ import {
 import { clearBiometricEnrolment } from './utils/biometrics.js'
 import { getRoleForEmployeeId } from './utils/validation.js'
 import { MAP_STATUS } from './utils/mapApi.js'
-import { fetchAssignments } from './utils/assignmentsApi.js'
+// LIVE API: import { fetchAssignments } from './utils/assignmentsApi.js'
+import { demoFetchAssignments } from './demo/assignmentsDemo.js'
 import {
   clearCurrentUser,
   findUserByEmployeeId,
@@ -256,11 +257,18 @@ export default function App() {
    * Fetch today's assignment from the Assignments API. Called once right
    * after a successful check-in (and from the allotment screen's retry);
    * the result is shared with the allotment and its two detail screens.
+   *
+   * DEMO MODE: the live GET is commented out below — demoFetchAssignments()
+   * resolves with the same { data: [...] } record (see
+   * src/demo/assignmentsDemo.js) so the Machine Allotment and Product
+   * Dimensions screens show real values with no network request. To go
+   * live: swap the two lines marked "LIVE API".
    */
   async function loadAssignment() {
     setAssignmentState((prev) => ({ status: 'loading', data: prev.data }))
     try {
-      const list = await fetchAssignments()
+      // LIVE API: const list = await fetchAssignments()
+      const list = await demoFetchAssignments()
       const data = list[0] ?? null
       if (data) saveApiAssignment(data)
       setAssignmentState({ status: data ? 'ready' : 'empty', data })
