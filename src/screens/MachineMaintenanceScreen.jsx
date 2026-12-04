@@ -159,11 +159,12 @@ export default function MachineMaintenanceScreen({ onBack }) {
       <div className="detail__main">
         <button
           type="button"
-          className="back-button detail__back"
+          className="back-button detail__back maint__back"
           aria-label={t('backToOther')}
           onClick={onBack}
         >
           <ArrowLeftIcon size={20} />
+          <span>{t('back')}</span>
         </button>
 
         {/* maint__body: the half-day voice screen's scoped styles shared
@@ -320,6 +321,9 @@ export default function MachineMaintenanceScreen({ onBack }) {
             <CheckCircleIcon size={20} />
             <span>{t('maintenanceSubmit')}</span>
           </button>
+          {!voice.clip && !busy && (
+            <p className="maint__enable-note">{t('maintenanceHint')}</p>
+          )}
         </div>
       </div>
 

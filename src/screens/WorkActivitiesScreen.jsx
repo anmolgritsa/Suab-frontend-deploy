@@ -179,11 +179,12 @@ export default function WorkActivitiesScreen({ onBack }) {
       <div className="detail__main">
         <button
           type="button"
-          className="back-button detail__back"
+          className="back-button detail__back workact__back"
           aria-label={t('backToOther')}
           onClick={onBack}
         >
           <ArrowLeftIcon size={20} />
+          <span>{t('back')}</span>
         </button>
 
         {/* workact__body: the half-day voice screen's scoped styles shared

@@ -181,6 +181,56 @@
   align-items: center;
 }
 
+/* Refined login surfaces: keep the centred flow, with clearer contrast and
+   softer field chrome to match the newer request screens. */
+.home.login .login__title {
+  color: #111827;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.home.login .login__who {
+  color: #475569;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.home.login .field__box {
+  min-height: 56px;
+  border-color: #dce5f2;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(23, 35, 59, 0.04);
+}
+
+.home.login .field__box:focus-within {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
+
+.home.login .field__icon {
+  color: #1d4ed8;
+}
+
+.home.login .btn-primary {
+  min-height: 58px;
+  background: #1d4ed8;
+  box-shadow: 0 10px 24px rgba(29, 78, 216, 0.25);
+  font-weight: 800;
+}
+
+.home.login .fingerprint__icon {
+  background: #e8efff;
+  color: #1d4ed8;
+}
+
+.home.login .fingerprint:active .fingerprint__icon {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
 /* Decorative rounded shapes behind the login content (mockup 3). */
 .decor--corner {
   position: absolute;
@@ -265,24 +315,24 @@
 }
 
 .att--at-location {
-  --att: var(--blue);
-  --att-dark: var(--blue-dark);
-  --att-soft: var(--blue-soft);
-  --att-tint: #d3e8fd;
+  --att: #1d4ed8;
+  --att-dark: #1e3a8a;
+  --att-soft: #e8efff;
+  --att-tint: #dce8ff;
 }
 
 .att--not-at-location {
-  --att: var(--coral);
-  --att-dark: var(--coral-dark);
-  --att-soft: var(--coral-soft);
-  --att-tint: #fedbe5;
+  --att: #c2414b;
+  --att-dark: #8f2632;
+  --att-soft: #fde9e8;
+  --att-tint: #f7d8d8;
 }
 
 .att--location-off {
-  --att: var(--purple);
-  --att-dark: var(--purple-dark);
-  --att-soft: var(--purple-soft);
-  --att-tint: #ded8fd;
+  --att: #6e28db;
+  --att-dark: #4c1d95;
+  --att-soft: #eee8ff;
+  --att-tint: #ded3f8;
 }
 
 .att__header {
@@ -319,7 +369,7 @@
 
 .att__subtitle {
   font-size: 14px;
-  color: var(--text-soft);
+  color: #475569;
   text-align: center;
   margin-top: 6px;
   line-height: 1.45;
@@ -339,6 +389,35 @@
 .att__actions {
   width: 100%;
   margin-top: 22px;
+}
+
+.att__title {
+  color: #111827;
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.att__actions .btn-primary {
+  min-height: 58px;
+  font-weight: 800;
+}
+
+.att--not-at-location .btn-primary--coral {
+  background: #c2414b;
+  box-shadow: 0 10px 24px rgba(194, 65, 75, 0.24);
+}
+
+.att--not-at-location .btn-primary--coral:active {
+  background: #8f2632;
+}
+
+.att--location-off .btn-primary--purple {
+  background: #6e28db;
+  box-shadow: 0 10px 24px rgba(110, 40, 219, 0.24);
+}
+
+.att--location-off .btn-primary--purple:active {
+  background: #4c1d95;
 }
 
 /* ---- Location gate screens (map API) ----
@@ -1318,9 +1397,27 @@ button.allot-card:disabled:active {
    Horizontal centring is untouched (align-items on .home/.detail__body),
    and the back button/topbar are unaffected. */
 .other__body {
-  justify-content: center; /* centre the block (fallback declaration) */
-  justify-content: safe center; /* never clip the top when content overflows */
-  padding-bottom: 136px; /* biases the centred block upward (~68px) */
+  justify-content: flex-start;
+  align-items: stretch;
+  padding: 8px 0 32px;
+  text-align: left;
+}
+
+.other__body .screen__title {
+  align-self: flex-start;
+  margin: 0;
+  font-size: 27px;
+  line-height: 1.15;
+  text-align: left;
+  letter-spacing: -0.02em;
+}
+
+.other__body .screen__subtitle {
+  align-self: flex-start;
+  margin: 6px 0 0;
+  font-size: 14.5px;
+  line-height: 1.4;
+  text-align: left;
 }
 
 /* A touch more air between the four tiles than the homepage grid's 16px
@@ -1328,7 +1425,107 @@ button.allot-card:disabled:active {
    spacing instead of crowding. Scoped so the Home screen's grid is
    untouched. */
 .other__body .home__grid {
-  gap: 20px;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.other__body .action-card {
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 176px;
+  padding: 16px;
+  border: 1px solid transparent;
+  border-radius: 24px;
+  box-shadow: none;
+}
+
+.other__body .action-card__badge {
+  width: 56px;
+  height: 56px;
+  box-shadow: 0 8px 14px rgba(23, 35, 59, 0.14);
+}
+
+.other__body .action-card__badge svg {
+  width: 25px;
+  height: 25px;
+}
+
+.other__body .action-card__label {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.other__body .action-card[data-color='blue'] {
+  background: #e8efff;
+  border-color: #d7e2fb;
+}
+
+.other__body .action-card[data-color='blue'] .action-card__badge {
+  background: #1c4fd6;
+}
+
+.other__body .action-card[data-color='blue'] .action-card__label {
+  color: #203878;
+}
+
+.other__body .action-card[data-color='amber'] {
+  background: #fff1d6;
+  border-color: #f5dfb6;
+}
+
+.other__body .action-card[data-color='amber'] .action-card__badge {
+  background: #b45309;
+}
+
+.other__body .action-card[data-color='amber'] .action-card__label {
+  color: #783b0d;
+}
+
+.other__body .action-card[data-color='coral'] {
+  background: #fde9e8;
+  border-color: #f1c8c8;
+}
+
+.other__body .action-card[data-color='coral'] .action-card__badge {
+  background: #b91c1c;
+}
+
+.other__body .action-card[data-color='coral'] .action-card__label {
+  color: #7f2727;
+}
+
+.other__body .action-card[data-color='purple'] {
+  background: #eee8ff;
+  border-color: #ded3f8;
+}
+
+.other__body .action-card[data-color='purple'] .action-card__badge {
+  background: #6e28db;
+}
+
+.other__body .action-card[data-color='purple'] .action-card__label,
+.other__body .action-card[data-color='purple'] .action-card__note {
+  color: #543c84;
+}
+
+.other__body .action-card[data-color='green'] {
+  background: #e6f7ec;
+  border-color: #ccebd6;
+}
+
+.other__body .action-card[data-color='green'] .action-card__badge {
+  background: #17813f;
+}
+
+.other__body .action-card[data-color='green'] .action-card__label,
+.other__body .action-card[data-color='green'] .action-card__note {
+  color: #184830;
+}
+
+.other__body .action-card__note {
+  font-size: 12px;
+  line-height: 1.2;
 }
 
 /* ---- Half-day voice request screen (opened from the Other screen) ----
@@ -1514,6 +1711,99 @@ button.allot-card:disabled:active {
   margin-top: 22px;
 }
 
+/* ---- Apply for Half Day: reference-style layout ------------------------ */
+.halfday__back {
+  width: auto;
+  height: 44px;
+  padding: 0 16px 0 12px;
+  gap: 8px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.halfday__body {
+  justify-content: flex-start;
+  align-items: flex-start;
+  width: 100%;
+  padding-top: 12px;
+  text-align: left;
+}
+
+.halfday__body .screen__title {
+  align-self: flex-start;
+  margin: 0;
+  text-align: left;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.halfday__body .screen__subtitle {
+  align-self: flex-start;
+  margin: 6px 0 0;
+  text-align: left;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.halfday__mic {
+  align-self: center;
+  width: 112px;
+  height: 112px;
+  margin-top: 34px;
+  border: 12px solid #ffffff;
+  box-sizing: border-box;
+  background: #4d86e7;
+  box-shadow:
+    0 0 0 24px rgba(77, 134, 231, 0.13),
+    0 12px 28px rgba(46, 131, 249, 0.28);
+}
+
+.halfday__mic:active {
+  background: var(--blue-dark);
+}
+
+.halfday__status {
+  align-self: center;
+  margin-top: 38px;
+  min-height: 24px;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #1f2937;
+  text-align: center;
+}
+
+.halfday__submit {
+  width: 100%;
+  min-height: 62px;
+  margin-top: 34px;
+  background: #dceaff;
+  color: #1f2937;
+  box-shadow: none;
+  font-size: 16.5px;
+  font-weight: 800;
+}
+
+.halfday__submit:not(:disabled) {
+  background: var(--blue);
+  color: #ffffff;
+  box-shadow: 0 10px 22px rgba(46, 131, 249, 0.35);
+}
+
+.halfday__submit:disabled {
+  opacity: 1;
+  background: #dceaff;
+  color: #1f2937;
+  box-shadow: none;
+}
+
+.halfday__submit svg {
+  color: #334155;
+  flex-shrink: 0;
+}
+
 /* Small phones: a slightly smaller hero mic keeps everything on screen. */
 @media (max-width: 360px) {
   .halfday__mic,
@@ -1660,6 +1950,170 @@ button.allot-card:disabled:active {
   display: none;
 }
 
+/* ---- Work activities: compact form with the Other screen's purple accent */
+.workact__back {
+  width: auto;
+  height: 44px;
+  padding: 0 16px 0 12px;
+  gap: 8px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.workact__body {
+  justify-content: flex-start;
+  align-items: flex-start;
+  width: 100%;
+  padding-top: 12px;
+  padding-bottom: 32px;
+  text-align: left;
+}
+
+.workact__body .screen__title {
+  align-self: flex-start;
+  margin: 0;
+  text-align: left;
+  font-size: 28px;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.workact__body .screen__subtitle {
+  align-self: flex-start;
+  margin: 6px 0 0;
+  text-align: left;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
+.workact__field {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid #e4ddf7;
+  border-radius: 18px;
+  box-shadow: 0 8px 20px rgba(50, 35, 91, 0.07);
+}
+
+.workact__label {
+  font-size: 14px;
+  font-weight: 800;
+  color: #35205f;
+}
+
+.workact__input {
+  min-height: 54px;
+  border-color: #e4ddf7;
+  border-radius: 14px;
+}
+
+.workact__input:focus {
+  border-color: #6e28db;
+  box-shadow: 0 0 0 3px rgba(110, 40, 219, 0.12);
+}
+
+.workact__mic {
+  align-self: center;
+  width: 112px;
+  height: 112px;
+  margin-top: 32px;
+  border: 12px solid #ffffff;
+  box-sizing: border-box;
+  background: #6e28db;
+  box-shadow:
+    0 0 0 24px rgba(110, 40, 219, 0.12),
+    0 12px 28px rgba(75, 35, 155, 0.24);
+}
+
+.workact__mic:active {
+  background: #5520ad;
+}
+
+.workact__status {
+  align-self: center;
+  margin-top: 36px;
+  min-height: 24px;
+  color: #34234f;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.workact__review {
+  align-self: center;
+}
+
+.workact__chip:active {
+  background: #eee8ff;
+  color: #6e28db;
+}
+
+.workact__attachments {
+  margin-top: 18px;
+}
+
+.workact__attachment {
+  width: 88px;
+  height: 88px;
+}
+
+.workact__attachment-media {
+  border-radius: 16px;
+  border-color: #ded3f8;
+}
+
+.workact__attachment-add {
+  width: auto;
+  min-width: 88px;
+  min-height: 58px;
+  height: auto;
+  flex-direction: row;
+  gap: 8px;
+  padding: 0 16px;
+  border: 1.5px solid #6e28db;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #6e28db;
+  font-size: 14px;
+  box-shadow: 0 4px 12px rgba(75, 35, 155, 0.08);
+}
+
+.workact__attachment-add:hover {
+  border-color: #5520ad;
+  color: #5520ad;
+  background: #f7f3ff;
+}
+
+.workact__submit {
+  width: 100%;
+  min-height: 62px;
+  margin-top: 22px;
+  background: #6e28db;
+  box-shadow: 0 10px 24px rgba(75, 35, 155, 0.24);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.workact__submit:disabled {
+  background: #e6ddf7;
+  color: #49396a;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.workact__submit:disabled svg {
+  color: #49396a;
+}
+
+@media (max-width: 360px) {
+  .workact__mic {
+    width: 96px;
+    height: 96px;
+  }
+}
+
 /* ---- Machine-maintenance quick-report sections (reference design) ----
    Around the voice flow above, the screen shows WHICH machine the report
    is about (a soft-blue chip), three quick-pick reason cards with their
@@ -1670,24 +2124,62 @@ button.allot-card:disabled:active {
 
 /* Machine chip: a soft-blue pill — cog badge, small label, big machine
    number — readable at a glance from arm's length. */
+.maint__back {
+  width: auto;
+  height: 44px;
+  padding: 0 16px 0 12px;
+  gap: 8px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.maint__body {
+  justify-content: flex-start;
+  align-items: flex-start;
+  width: 100%;
+  padding-top: 12px;
+  text-align: left;
+}
+
+.maint__body .screen__title {
+  align-self: flex-start;
+  margin: 0;
+  text-align: left;
+  font-size: 28px;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+
+.maint__body .screen__subtitle {
+  align-self: flex-start;
+  margin: 6px 0 0;
+  text-align: left;
+  font-size: 14.5px;
+  line-height: 1.4;
+}
+
 .maint__machine {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   margin-top: 18px;
-  padding: 8px 16px 8px 10px;
-  border-radius: 999px;
-  background: var(--blue-soft);
-  border: 1px solid var(--border);
+  min-height: 62px;
+  padding: 8px 14px 8px 8px;
+  border-radius: 16px;
+  background: #edf4ff;
+  border: 1.5px solid #edf1f6;
+  box-shadow: 0 4px 10px rgba(23, 35, 59, 0.04);
   -webkit-tap-highlight-color: transparent;
 }
 
 .maint__machine-icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--blue);
-  color: #ffffff;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #edf4ff;
+  color: #2f63c7;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1702,17 +2194,17 @@ button.allot-card:disabled:active {
 }
 
 .maint__machine-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
-  color: var(--text-soft);
+  color: #26364f;
 }
 
 .maint__machine-no {
-  font-size: 16px;
+  font-size: 17px;
   font-weight: 800;
-  color: var(--blue);
+  color: #111827;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1730,14 +2222,15 @@ button.allot-card:disabled:active {
 .maint__reason {
   flex: 1;
   min-width: 0;
+  min-height: 112px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: 14px 6px 12px;
-  border-radius: var(--radius-input);
+  padding: 12px 6px 10px;
+  border-radius: 18px;
   background: #ffffff;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid #edf1f6;
   box-shadow: 0 4px 10px rgba(23, 35, 59, 0.06);
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -1765,10 +2258,10 @@ button.allot-card:disabled:active {
 }
 
 .maint__reason-label {
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 800;
   line-height: 1.25;
-  color: var(--text-soft);
+  color: #111827;
   text-align: center;
 }
 
@@ -1802,13 +2295,24 @@ button.allot-card:disabled:active {
   --r-soft: var(--blue-soft);
 }
 
+/* Selected reason: a clear blue outline, matching the reference controls. */
+.maint__reason--on {
+  background: #eef4ff;
+  border: 2px solid #2f63c7;
+  box-shadow: 0 6px 14px rgba(47, 99, 199, 0.08);
+}
+
+.maint__reason--on .maint__reason-label {
+  color: #111827;
+}
+
 /* Voice header: a small blue mic badge beside the two-line instruction
    ("Tell us the problem / Speak in your language") — it carries the idle
    guidance so the status line under the mic stays quiet until recording. */
 .maint__voicehead {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
   max-width: 300px;
   margin-top: 20px;
@@ -1816,11 +2320,11 @@ button.allot-card:disabled:active {
 }
 
 .maint__voicehead-icon {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: #edf4ff;
+  color: #2f63c7;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1836,13 +2340,81 @@ button.allot-card:disabled:active {
 .maint__voicehead-title {
   font-size: 15px;
   font-weight: 800;
-  color: var(--text);
+  color: #111827;
 }
 
 .maint__voicehead-sub {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--text-soft);
+  color: #4b5563;
+}
+
+.maint__mic {
+  align-self: center;
+  width: 112px;
+  height: 112px;
+  margin-top: 26px;
+  border: 12px solid #ffffff;
+  box-sizing: border-box;
+  background: #4d86e7;
+  box-shadow:
+    0 0 0 24px rgba(77, 134, 231, 0.13),
+    0 12px 28px rgba(46, 131, 249, 0.28);
+}
+
+.maint__status {
+  align-self: center;
+  margin-top: 16px;
+  color: #1f2937;
+}
+
+.maint__photo-pick {
+  min-height: 58px;
+  margin-top: 18px;
+  border: 2px solid #2f63c7;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #2f63c7;
+  font-size: 15.5px;
+  font-weight: 800;
+  box-shadow: none;
+}
+
+.maint__photo {
+  width: 100%;
+  margin-top: 18px;
+  border-radius: 16px;
+}
+
+.maint__submit {
+  min-height: 62px;
+  margin-top: 18px;
+  background: #1d4ed8;
+  box-shadow: 0 10px 24px rgba(29, 78, 216, 0.28);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.maint__submit:disabled {
+  background: #dceaff;
+  color: #1f2937;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.maint__submit:disabled svg {
+  color: #334155;
+}
+
+.maint__enable-note {
+  align-self: center;
+  margin: 12px 0 0;
+  color: #4b5563;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
 }
 
 /* The optional photo picker rides the defect report's pill/row styles —
@@ -1878,13 +2450,13 @@ button.allot-card:disabled:active {
   width: 100%;
   margin-top: 26px;
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-input);
-  box-shadow: var(--shadow-card);
-  padding: 14px 14px 16px;
+  border: 1px solid #edf1f6;
+  border-radius: 18px;
+  box-shadow: 0 10px 24px rgba(23, 35, 59, 0.11);
+  padding: 16px 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
 }
 
 .overtime__head {
@@ -1896,18 +2468,18 @@ button.allot-card:disabled:active {
 .overtime__icon {
   width: 28px;
   height: 28px;
-  border-radius: 9px;
+  border-radius: 50%;
   display: grid;
   place-items: center;
   flex: none;
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: #fff2d8;
+  color: #e09a20;
 }
 
 .overtime__label {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text);
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #111827;
 }
 
 /* Quick-pick chips — one tap for the common requests (1 / 2 / 4 hrs).
@@ -1921,18 +2493,19 @@ button.allot-card:disabled:active {
 .overtime__chip {
   flex: 1;
   min-width: 0;
-  height: var(--control-h); /* standard control height */
+  height: 54px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 4px;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  border: 1.5px solid #edf1f6;
+  border-radius: 16px;
   background: #ffffff;
-  color: var(--text-soft);
-  font-size: 16px;
-  font-weight: 700;
+  color: #111827;
+  font-size: 20px;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
+  box-shadow: 0 3px 8px rgba(23, 35, 59, 0.025);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
@@ -1940,23 +2513,24 @@ button.allot-card:disabled:active {
 }
 
 .overtime__chip-unit {
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--text-soft);
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #111827;
 }
 
 .overtime__chip--on {
-  background: var(--blue-soft);
-  border-color: var(--blue);
-  color: var(--blue);
+  background: #edf4ff;
+  border: 2px solid #2f63c7;
+  color: #1f2a44;
+  box-shadow: none;
 }
 
 .overtime__chip--on .overtime__chip-unit {
-  color: var(--blue);
+  color: #1f2a44;
 }
 
 .overtime__chip:active {
-  background: var(--blue-soft);
+  background: #edf4ff;
 }
 
 .overtime__chip:disabled {
@@ -1974,13 +2548,14 @@ button.allot-card:disabled:active {
    standard control height so they match every other button in the app. */
 .overtime__step {
   width: 54px; /* square, matching the standard control height */
-  height: var(--control-h);
+  height: 54px;
   flex: none;
-  border-radius: 12px;
-  background: var(--blue-soft);
-  color: var(--blue);
-  font-size: 20px;
-  font-weight: 700;
+  border: 1.5px solid #edf1f6;
+  border-radius: 16px;
+  background: #f2f7ff;
+  color: #2f63c7;
+  font-size: 28px;
+  font-weight: 800;
   line-height: 1;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
@@ -1989,7 +2564,7 @@ button.allot-card:disabled:active {
 }
 
 .overtime__step:active {
-  background: var(--blue);
+  background: #1d4ed8;
   color: #ffffff;
 }
 
@@ -2003,24 +2578,24 @@ button.allot-card:disabled:active {
 .overtime__value {
   flex: 1;
   min-width: 0;
-  height: var(--control-h); /* standard control height */
+  height: 54px;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   background: #ffffff;
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  font-size: 26px;
+  border: 1.5px solid #edf1f6;
+  border-radius: 16px;
+  font-size: 28px;
   font-weight: 800;
-  color: var(--text);
+  color: #111827;
   font-variant-numeric: tabular-nums;
 }
 
 .overtime__unit {
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--text-soft);
+  font-size: 14px;
+  font-weight: 800;
+  color: #111827;
 }
 
 /* The status slot — always reserved so the submit button never jumps.
@@ -2074,6 +2649,12 @@ button.allot-card:disabled:active {
   justify-content: center;
   gap: 10px;
   margin-top: 20px;
+  min-height: 62px;
+  background: #1d4ed8;
+  box-shadow: 0 10px 24px rgba(29, 78, 216, 0.28);
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: 0;
 }
 
 .home {
@@ -2736,9 +3317,9 @@ button.allot-card:disabled:active {
    /* ==========================================================================
    Report screens: theme colour = homepage card colour
    ========================================================================== */
-.rtheme--amber { --t-badge: #f5a524; --t-soft: #fdf0d5; --t-text: #8a5a12; }
-.rtheme--blue  { --t-badge: var(--blue); --t-soft: var(--blue-soft); --t-text: #1f5fbf; }
-.rtheme--green { --t-badge: #22b573; --t-soft: #e3f6ec; --t-text: #157a55; }
+.rtheme--amber { --t-badge: #b45309; --t-soft: #fff1d6; --t-text: #78350f; }
+.rtheme--blue  { --t-badge: #1d4ed8; --t-soft: #e8efff; --t-text: #1e3a8a; }
+.rtheme--green { --t-badge: #15803d; --t-soft: #e6f7ec; --t-text: #14532d; }
 
 /* Content header ke neeche bachi jagah ke bilkul beech me */
 .rtheme .report {
@@ -4100,20 +4681,20 @@ button.allot-card:disabled:active {
 /* State colours: blue while ready/scanning… */
 .bio-art--ready,
 .bio-art--scanning {
-  --bio: var(--blue);
-  --bio-soft: var(--blue-soft);
+  --bio: #1d4ed8;
+  --bio-soft: #e8efff;
 }
 
 /* …green once the identity is verified… */
 .bio-art--matched {
-  --bio: var(--success);
-  --bio-soft: #e2f6e5;
+  --bio: #15803d;
+  --bio-soft: #e6f7ec;
 }
 
 /* …and coral when the scan is not recognised. */
 .bio-art--no-match {
-  --bio: var(--coral);
-  --bio-soft: var(--coral-soft);
+  --bio: #c2414b;
+  --bio-soft: #fde9e8;
 }
 
 /* While scanning the whole art gently pulses. */
@@ -4135,8 +4716,8 @@ button.allot-card:disabled:active {
 .bio__label {
   margin-top: 4px;
   font-size: 14px;
-  font-weight: 600;
-  color: var(--text-soft);
+  font-weight: 700;
+  color: #475569;
   text-align: center;
 }
 
@@ -4148,25 +4729,27 @@ button.allot-card:disabled:active {
 /* The big sensor button — a soft blue pill, like the mockup's CTA. */
 .bio__sensor {
   margin-top: 22px;
-  min-height: var(--control-h); /* standard control height */
+  min-height: 58px;
   padding: 14px 34px;
   border-radius: 999px;
-  background: var(--blue-soft);
-  color: var(--blue);
+  background: #1d4ed8;
+  color: #ffffff;
   font: inherit;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(29, 78, 216, 0.25);
+  transition: background 0.15s ease, transform 0.1s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
 .bio__sensor:active {
-  background: var(--blue);
-  color: #ffffff;
+  background: #1e3a8a;
+  transform: scale(0.98);
 }
 
 .bio__sensor:disabled {
   cursor: default;
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
 /* "Use PIN instead" fallback link. */

@@ -281,11 +281,12 @@ export default function HalfDayRequestScreen({ onBack }) {
       <div className="detail__main">
         <button
           type="button"
-          className="back-button detail__back"
+          className="back-button detail__back halfday__back"
           aria-label={t('backToOther')}
           onClick={onBack}
         >
           <ArrowLeftIcon size={20} />
+          <span>{t('back')}</span>
         </button>
 
         {/* halfday__body: scoped positioning — see screens.css (.halfday__body). */}
