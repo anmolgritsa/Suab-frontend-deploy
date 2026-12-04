@@ -737,3 +737,345 @@
   color: var(--text-soft);
   overflow-wrap: anywhere;
 }
+
+
+/* ==========================================================================
+   Supervisor — Assign Machine: design refresh
+   Append at the very bottom of screens.css (it overrides the older .supa__*
+   rules at the same specificity, so keep it AFTER them).
+   ========================================================================== */
+
+/* ---------- page shell ---------- */
+.home.supa {
+  padding-top: 20px;
+}
+
+.supa .home__back {
+  height: 42px;
+  padding: 0 18px 0 14px;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.supa .screen__title {
+  align-self: flex-start;
+  width: 100%;
+  margin-top: 18px;
+  text-align: left;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.supa .screen__subtitle {
+  align-self: flex-start;
+  width: 100%;
+  margin-top: 6px;
+  text-align: left;
+  font-size: 14px;
+  color: #475569;
+}
+
+.supa__body {
+  max-width: none;
+  gap: 22px;
+  margin-top: 18px;
+}
+
+/* section headings: EMPLOYEE, RAW MATERIALS … */
+.supa__heading {
+  margin: 0 0 12px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: #475569;
+}
+
+/* field labels above dropdowns: "Finished product (auto-fill)" */
+.supa__label {
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+/* ---------- employee cards ---------- */
+.supa__list {
+  gap: 12px;
+}
+
+.supa__emp {
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1.5px solid #e5e9f2;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(30, 58, 138, 0.07);
+}
+
+/* selected: blue outline + soft halo, card stays white */
+.supa__emp--on {
+  border-color: #1d4ed8;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12),
+    0 6px 20px rgba(30, 58, 138, 0.07);
+}
+
+.supa__emp:focus-visible {
+  outline: 3px solid #93b4fb;
+  outline-offset: 2px;
+}
+
+.supa__emp-text {
+  gap: 2px;
+}
+
+.supa__emp-text strong {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #0f172a;
+}
+
+.supa__emp-text small {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #475569;
+}
+
+/* avatars: pastel circle + coloured initials, cycling by position */
+.supa__avatar {
+  width: 48px;
+  height: 48px;
+  font-size: 15px;
+  font-weight: 800;
+  background: #e0ebfd;
+  color: #1d4ed8;
+}
+
+.supa__emp--on .supa__avatar {
+  background: #e0ebfd;
+  color: #1d4ed8;
+}
+
+.supa__list > .supa__emp:nth-child(5n + 2) .supa__avatar {
+  background: #dff5e4;
+  color: #15803d;
+}
+
+.supa__list > .supa__emp:nth-child(5n + 3) .supa__avatar {
+  background: #fdeccf;
+  color: #b45309;
+}
+
+.supa__list > .supa__emp:nth-child(5n + 4) .supa__avatar {
+  background: #ece6fd;
+  color: #6d4de0;
+}
+
+.supa__list > .supa__emp:nth-child(5n + 5) .supa__avatar {
+  background: #fde3e6;
+  color: #c0334d;
+}
+
+/* status badges: icon + label */
+.supa__badge {
+  gap: 5px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  border: 1px solid transparent;
+}
+
+.supa__badge::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  flex: none;
+  background: currentColor;
+  -webkit-mask: var(--badge-icon) center / contain no-repeat;
+  mask: var(--badge-icon) center / contain no-repeat;
+}
+
+/* green: checked in / assigned (check-circle) */
+.supa__badge--on {
+  background: #e2f6e5;
+  border-color: #c4ebcc;
+  color: #15803d;
+  --badge-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8.5 12.5 2.5 2.5 4.5-5'/%3E%3C/svg%3E");
+}
+
+/* amber: not checked in (clock) */
+.supa__badge--off {
+  background: #fff1d9;
+  border-color: #f8dfb4;
+  color: #b45309;
+  --badge-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+}
+
+/* ---------- dropdowns ---------- */
+.supa__select-wrap {
+  height: 56px;
+  gap: 12px;
+  padding: 0 16px;
+  margin-bottom: 14px;
+  border: 1px solid #e5e9f2;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(30, 58, 138, 0.07);
+  color: #475569;
+}
+
+.supa__select-wrap:focus-within {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
+
+.supa__select-wrap--error {
+  border-color: var(--coral);
+}
+
+.supa__select {
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+/* ---------- repeater cards + fields ---------- */
+.supa__card {
+  padding: 16px;
+  border: 0;
+  border-radius: 22px;
+  box-shadow: 0 6px 20px rgba(30, 58, 138, 0.07);
+}
+
+.supa__card-tag {
+  color: #1d4ed8;
+}
+
+.supa__field input,
+.supa__field textarea,
+.supa__field select {
+  height: 52px;
+  border-radius: 14px;
+  border-color: #e5e9f2;
+}
+
+.supa__field input:focus,
+.supa__field textarea:focus,
+.supa__field select:focus,
+.supa__dim-input:focus,
+.supa__dim-unit:focus {
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
+
+.supa__add {
+  height: 50px;
+  border-radius: 16px;
+  border-color: #c5d6f4;
+  color: #1d4ed8;
+}
+
+.supa__add:active {
+  background: #eaf0ff;
+  border-color: #1d4ed8;
+}
+
+/* ---------- priority chips ---------- */
+.supa__prio {
+  gap: 10px;
+}
+
+.supa__prio-chip {
+  height: 52px;
+  gap: 8px;
+  border-radius: 16px;
+  font-weight: 800;
+}
+
+/* ---------- primary action (Assign Machine / Confirm) ---------- */
+.supa__actions .btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 60px;
+  border-radius: 999px;
+  background: #1d4ed8;
+  font-size: 18px;
+  font-weight: 800;
+  box-shadow: 0 10px 24px rgba(29, 78, 216, 0.3);
+}
+
+.supa__actions .btn-primary:active {
+  background: #1e40af;
+}
+
+.supa__actions .btn-primary:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+}
+
+.supa__back {
+  height: 54px;
+  border-radius: 999px;
+  border: 2px solid #1d4ed8;
+  color: #1d4ed8;
+  font-weight: 800;
+}
+
+.supa__back:active {
+  background: #eaf0ff;
+  color: #1d4ed8;
+}
+
+/* ---------- preview + history ---------- */
+.supa__preview {
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 8px 28px rgba(30, 58, 138, 0.08);
+}
+
+.supa__hist-row {
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 18px;
+  box-shadow: 0 6px 20px rgba(30, 58, 138, 0.07);
+}
+
+/* ---------- bottom nav ---------- */
+.home.supa .sup__nav-item {
+  font-size: 12px;
+}
+
+.home.supa .sup__nav-item--active {
+  color: #1d4ed8;
+}
+
+@media (max-width: 360px) {
+  .supa .screen__title {
+    font-size: 25px;
+  }
+
+  .supa__emp {
+    padding: 12px 12px;
+    gap: 10px;
+  }
+
+  .supa__avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .supa__badge {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}

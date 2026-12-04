@@ -3,8 +3,8 @@
    --------------------------------------------------------------------------
    Opened from the dashboard's bottom-nav "Alerts" tab. Reuses the labour
    homepage's shell (.home, .home__topbar, .home__back) and the app's card
-   language (white cards, soft shadows, standard control height); everything
-   below is scoped to .supal__* so no shared rule is touched.
+   language (white cards, soft shadows); everything below is scoped to
+   .supal__* so no shared rule is touched.
    ========================================================================== */
 .supal__body {
   width: 100%;
@@ -16,7 +16,7 @@
   padding-bottom: 32px;
 }
 
-/* ---- filter chips: All / Machine / Material / Output ---- */
+/* ---- filter chips: All / Raw Material / Output / Machine ---- */
 .supal__filters {
   display: flex;
   gap: 8px;
@@ -27,14 +27,14 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 14px;
+  padding: 8px 14px;
   border-radius: 999px;
   border: 1.5px solid var(--border);
   background: var(--card);
   font: inherit;
   font-size: 12.5px;
   font-weight: 700;
-  color: var(--text-soft);
+  color: var(--text);
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
@@ -60,21 +60,19 @@
   flex-direction: column;
   gap: 10px;
   padding: 12px 14px;
-  border-radius: var(--radius-input);
+  border-radius: 16px;
   background: var(--card);
   border: 1.5px solid var(--border);
   box-shadow: var(--shadow-card);
 }
 
-/* ---- card head: avatar + name/ID/time + type badge ---- */
+/* ---- card head: avatar + name/ID/time ---- */
 .supal__head {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-/* Initials avatar — colored circle, the same soft palette the dashboard's
-   action cards use. */
 .supal__avatar {
   width: 38px;
   height: 38px;
@@ -112,7 +110,6 @@
   color: #c23a55;
 }
 
-/* Name + ID/time column. */
 .supal__who {
   display: flex;
   flex-direction: column;
@@ -121,8 +118,8 @@
 }
 
 .supal__who strong {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: 14.5px;
+  font-weight: 800;
   color: var(--text);
 }
 
@@ -135,12 +132,31 @@
   color: var(--text-soft);
 }
 
-/* ---- type badges — red machine, amber material, blue output ---- */
+/* ---- tag row: type badge + machine / attachment chip, under the head ---- */
+.supal__tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* A chip inside the tag row — same height as the type badge beside it. */
+.supal__tag {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* ---- type badges ----
+   The modifiers match the report type ids the screen uses
+   (machine-defect / input-errors / output-errors); the short names are
+   kept for anything else that still uses them. */
 .supal__type {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 10px;
+  padding: 5px 10px;
   border-radius: 999px;
   font-size: 10.5px;
   font-weight: 800;
@@ -149,17 +165,20 @@
   flex-shrink: 0;
 }
 
-.supal__type--machine {
+.supal__type--machine,
+.supal__type--machine-defect {
   background: var(--coral-soft);
   color: #c23a55;
 }
 
-.supal__type--material {
+.supal__type--material,
+.supal__type--input-errors {
   background: #fdeedd;
   color: #8a5a10;
 }
 
-.supal__type--output {
+.supal__type--output,
+.supal__type--output-errors {
   background: var(--blue-soft);
   color: var(--blue);
 }
@@ -234,7 +253,6 @@
   cursor: pointer;
 }
 
-/* Muted "no voice note" state. */
 .supal__audio--none {
   display: inline-flex;
   align-items: center;
@@ -244,7 +262,6 @@
   color: var(--text-soft);
 }
 
-/* Simulated waveform — five bars that bounce while "playing". */
 .supal__wave {
   display: inline-flex;
   align-items: center;
@@ -274,7 +291,7 @@
   50% { height: 16px; }
 }
 
-/* ---- meta row: status badge (+ machine details when present) ---- */
+/* ---- meta row: status badge ---- */
 .supal__meta {
   display: flex;
   align-items: center;
@@ -282,7 +299,6 @@
   flex-wrap: wrap;
 }
 
-/* Status badges — blue new, amber acknowledged, green resolved. */
 .supal__status {
   display: inline-flex;
   align-items: center;
@@ -310,7 +326,7 @@
   color: #1d7a46;
 }
 
-/* ---- action button: Acknowledge / Resolve ---- */
+/* ---- action buttons: Acknowledge / Resolve ---- */
 .supal__actions {
   display: flex;
   gap: 8px;
@@ -322,9 +338,9 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 12px;
+  padding: 11px 12px;
   border: none;
-  border-radius: var(--radius-input);
+  border-radius: 12px;
   font: inherit;
   font-size: 13px;
   font-weight: 800;
@@ -341,8 +357,7 @@
   color: #fff;
 }
 
-/* ---- date-wise grouping: one heading per factory day (the same pattern
-   the Labour Updates feed uses for its date headings) ---- */
+/* ---- date-wise grouping ---- */
 .supal__date-group {
   display: flex;
   flex-direction: column;
@@ -358,10 +373,7 @@
   color: #7c8aa5;
 }
 
-/* ---- the Alerts screen's two sections ----
-   The screen the bottom-nav "Alerts" tab opens shows the API's SOS
-   emergencies first, then the defect reports — each with its own small
-   uppercase heading so the two feeds read as separate lists. */
+/* ---- section headings: SOS first, then reported issues / defects ---- */
 .supal__sos-section {
   display: flex;
   flex-direction: column;
@@ -377,7 +389,6 @@
   color: #7c8aa5;
 }
 
-/* The SOS heading carries the emergency red accent. */
 .supal__section-heading--sos {
   color: #c23a55;
 }
@@ -386,7 +397,7 @@
 .supal__empty {
   margin: 0;
   padding: 16px;
-  border-radius: var(--radius-input);
+  border-radius: 16px;
   background: var(--card);
   border: 1.5px dashed var(--border);
   color: var(--text-soft);
@@ -395,10 +406,7 @@
   text-align: center;
 }
 
-/* ---- loading / error states ----
-   Same pattern as the reports screen's .suprep__state: the shared spinner
-   re-themed to the primary blue, a quiet message and (on error) a retry
-   button — the screen never shows a silent blank. */
+/* ---- loading / error states ---- */
 .supal__state {
   width: 100%;
   display: flex;
@@ -422,9 +430,7 @@
   max-width: 280px;
 }
 
-/* ---- map link: open the alert's coordinates in Google Maps ----
-   A quiet blue chip, the same language as the machine chip but pointing
-   outward instead of describing the job. */
+/* ---- map link chip ---- */
 .supal__map {
   display: inline-flex;
   align-items: center;
@@ -439,17 +445,14 @@
   text-decoration: none;
 }
 
-/* ---- inline voice-note player (<audio controls>) ----
-   The REAL recorded clip, saved by the sync server into data/work-uploads/
-   and served back at /api/work-uploads/<file>. Full width of the card so
-   the seek bar is usable on a phone. */
+/* ---- inline voice-note player (<audio controls>) ---- */
 .supal__audio-player {
   width: 100%;
   max-width: 240px;
   height: 34px;
 }
 
-/* ---- SOS emergency details (the message the alert carries) ---- */
+/* ---- SOS emergency message ---- */
 .supal__message {
   margin: 0;
   padding: 8px 10px;
@@ -461,16 +464,12 @@
   color: #c23a55;
 }
 
-/* ---- SOS type badge (red — the emergency screen) ---- */
 .supal__type--sos {
   background: var(--coral-soft);
   color: #c23a55;
 }
 
-/* ---- dashboard SOS alarm overlay ----
-   Rendered by SupervisorDashboardScreen while useSosAlarm() reports an
-   alarm window: blinks (red pulse) for 4 s, then disappears by itself.
-   Tapping it opens the SOS Alerts screen. */
+/* ---- dashboard SOS alarm overlay ---- */
 .sos-overlay {
   position: fixed;
   inset: 0;
@@ -523,13 +522,7 @@
   }
 }
 
-/* ---- persistent Home SOS card ----
-   The alert currently holding the Home page's SOS slot (the day's newest
-   un-replaced, un-removed claimant — see getHomeSosAlert in data/db.js).
-   Unlike the 4-second overlay above, this card does NOT disappear by
-   itself: the supervisor removes it (Remove → confirm) or the day ends.
-   Same card language as the Alerts screen (.supal__card): white card,
-   soft shadow, coral emergency accents. */
+/* ---- persistent Home SOS card ---- */
 .sos-home-card {
   width: 100%;
   display: flex;
@@ -580,7 +573,6 @@
   white-space: nowrap;
 }
 
-/* Remove chip — small red pill, the same danger accent as the SOS button. */
 .sos-home-card__remove {
   flex-shrink: 0;
   display: inline-flex;
@@ -603,28 +595,21 @@
   background: #f9d2dc;
 }
 
-/* ---- demo alerts section (above the SOS feed) ----
-   Exactly three static alerts (Raw Material Defect / Output Defect /
-   Machine Defect) built from the project's bundled assets. Scoped to
-   .supal__demo* so no shared rule is touched; the card reuses .supal__card
-   and only softens it so the demo reads as a preview, not a live report. */
+/* ---- reported issues (demo alerts) ----
+   White cards with the standard shadow, like every other card on screen. */
 .supal__demo {
   width: 100%;
-  max-width: 380px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 14px;
 }
 
 .supal__card--demo {
-  gap: 8px;
+  gap: 10px;
   padding: 12px;
-  background: #f7f9fc;
-  box-shadow: none;
 }
 
-/* ---- demo image: tap to open the full-screen preview ---- */
+/* ---- image: tap to open the full-screen preview ---- */
 .supal__img-btn {
   display: block;
   width: 100%;
@@ -640,21 +625,21 @@
 .supal__img {
   display: block;
   width: 100%;
-  height: 150px;
+  aspect-ratio: 16 / 10;
+  height: auto;
   object-fit: cover;
   border: 1.5px solid var(--border);
   border-radius: 12px;
 }
 
-/* ---- demo voice-note block: mic label above the native player ----
-   The same language as the Labour Updates demo (.supu__audio). */
+/* ---- voice-note block: mic label above the native player ---- */
 .supal__demo-audio {
   display: flex;
   flex-direction: column;
   gap: 6px;
   padding: 10px 12px;
-  border-radius: var(--radius-input);
-  background: var(--card);
+  border-radius: 12px;
+  background: #f7f9fc;
   border: 1.5px solid var(--border);
 }
 
@@ -669,18 +654,13 @@
   color: #7c8aa5;
 }
 
-/* The demo player spans the full card width (the live feed's player caps
-   at 240px) so the seek bar is usable on a phone. */
 .supal__demo-audio .supal__audio-player {
   width: 100%;
   max-width: 100%;
   height: 36px;
 }
 
-/* ---- full-screen image preview (lightbox) ----
-   A tap on the backdrop or the close button dismisses it. Same overlay
-   language as the Labour Updates viewer (.supu__modal): fixed, dark
-   backdrop, centered content, z-index 60. */
+/* ---- full-screen image preview (lightbox) ---- */
 .supal__lightbox {
   position: fixed;
   inset: 0;
@@ -753,15 +733,14 @@
   opacity: 0.75;
 }
 
-/* ---- small phones: tighten the demo cards so nothing overflows ----
-   The same 360px breakpoint the rest of the app uses. */
+/* ---- small phones ---- */
 @media (max-width: 360px) {
   .supal__card--demo {
     padding: 10px;
   }
 
-  .supal__img {
-    height: 130px;
+  .supal__chip {
+    padding: 7px 12px;
   }
 
   .supal__lightbox {

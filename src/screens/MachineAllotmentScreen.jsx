@@ -3,21 +3,22 @@
  *
  * DEMO MODE (DEMO_MODE = true below): this screen makes no API call and
  * ignores the `assignment` prop that App.jsx fills from the Assignments API.
- * It shows DEMO_RESPONSE's first assignment instead, and "Next" uses a demo
- * stand-in for updateAssignmentStatus (the PATCH is commented out).
+ * It shows DEMO_RESPONSE's first assignment instead, and "Start Work" uses a
+ * demo stand-in for updateAssignmentStatus (the PATCH is commented out).
  * To go back to live data: set DEMO_MODE to false, restore the
  * updateAssignmentStatus import and swap the call in handleNext (both are
  * marked "LIVE API" below).
  *
  * Step 3 of the daily flow: after checking in, the worker sees today's
- * assignment — the machine number and the job it runs — and taps Next
+ * assignment — the machine number and the job it runs — and taps Start Work
  * to reach the homepage.
  *
- * Date, day and time are displayed using the same live clock
- * implementation as AttendanceScreen.
+ * The "Checked in at …" badge uses the optional `checkedInAt` prop (an ISO
+ * string or Date from the attendance step). In demo mode, if it isn't passed,
+ * the time the screen opened is shown instead.
  */
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import allotmentImageUrl from '../assets/allotment-machine.png'
 import BrandLogo from '../components/BrandLogo.jsx'
 import LanguageDropdown from '../components/LanguageDropdown.jsx'
@@ -31,6 +32,46 @@ import {
 import { useI18n } from '../i18n.jsx'
 // LIVE API: import { updateAssignmentStatus } from '../utils/assignmentsApi.js'
 import { saveAllotment, saveAssignedQuantity } from '../utils/storage.js'
+
+/* Small local icons so this file doesn't depend on new exports in icons.jsx */
+function CheckCircleIcon({ size = 18, ...props }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      {...props}
+    >
+      <circle cx="12" cy="12" r="11" fill="currentColor" />
+      <path
+        d="M7 12.5l3.2 3.2L17 8.8"
+        stroke="#fff"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  )
+}
+
+function ArrowRightIcon({ size = 20, ...props }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      {...props}
+    >
+      <path d="M5 12h14M13 6l6 6-6 6" />
+    </svg>
+  )
+}
 
 /* ###section-demo### */
 // Master switch: true = demo data and no API calls, false = live behaviour.
@@ -110,6 +151,7 @@ function demoUpdateAssignmentStatus() {
 
 export default function MachineAllotmentScreen({
   assignment,
+  checkedInAt,
   onRetryAssignment,
   onBack,
   onConfirm,
@@ -118,24 +160,19 @@ export default function MachineAllotmentScreen({
   // Translation and language
   const { lang, t } = useI18n()
 
-  // Live date and time — same as AttendanceScreen
-  const [now, setNow] = useState(() => new Date())
+  // Check-in time shown in the badge. Falls back to "now" (at first render)
+  // in demo mode when the attendance step doesn't pass a time.
+  const [openedAt] = useState(() => new Date())
+  const checkInSource = checkedInAt ?? (DEMO_MODE ? openedAt : null)
+  const checkInDate = checkInSource ? new Date(checkInSource) : null
 
-  useEffect(() => {
-    const id = setInterval(() => setNow(new Date()), 15000)
-    return () => clearInterval(id)
-  }, [])
-
-  const dateLabel = now.toLocaleDateString(lang, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'short',
-  })
-
-  const timeLabel = now.toLocaleTimeString(lang, {
-    hour: 'numeric',
-    minute: '2-digit',
-  })
+  const checkedInLabel =
+    checkInDate && !Number.isNaN(checkInDate.getTime())
+      ? checkInDate.toLocaleTimeString(lang, {
+          hour: 'numeric',
+          minute: '2-digit',
+        })
+      : ''
 
   // Assignments state: the demo assignment in demo mode, otherwise the
   // shared Assignments API state owned by App.
@@ -226,14 +263,19 @@ export default function MachineAllotmentScreen({
       </button>
 
       <div className="allot__main">
-        <h1 className="screen__title">
-          {t('allotTitle')}
-        </h1>
+        {/* Check-in badge */}
+        {checkedInLabel && (
+          <p className="allot__checkin">
+            <CheckCircleIcon size={20} aria-hidden="true" />
+            <span>
+              {t('allotCheckedInAt').replace('{time}', checkedInLabel)}
+            </span>
+          </p>
+        )}
 
-        {/* Live date and time — same as AttendanceScreen */}
-        <p className="att__distance">
-          {dateLabel} · {timeLabel}
-        </p>
+        <h1 className="screen__title">{t('allotTitle')}</h1>
+
+        <p className="allot__sub">{t('allotConfirmSub')}</p>
 
         {/* Machine artwork */}
         <img
@@ -248,57 +290,40 @@ export default function MachineAllotmentScreen({
         {/* Loading state */}
         {status === 'loading' && (
           <div className="allot__state" role="status">
-            <span
-              className="loc-spinner"
-              aria-hidden="true"
-            />
-            <p className="allot__state-text">
-              {t('allotLoading')}
-            </p>
+            <span className="loc-spinner" aria-hidden="true" />
+            <p className="allot__state-text">{t('allotLoading')}</p>
           </div>
         )}
 
         {/* Empty state */}
         {!data && status === 'empty' && (
           <div className="allot__state">
-            <p className="allot__state-text">
-              {t('allotEmptySub')}
-            </p>
+            <p className="allot__state-text">{t('allotEmptySub')}</p>
           </div>
         )}
 
         {/* Error / retry state */}
-        {!data &&
-          status !== 'empty' &&
-          status !== 'loading' && (
-            <div className="allot__state">
-              <p className="allot__state-text">
-                {t('allotErrorSub')}
-              </p>
+        {!data && status !== 'empty' && status !== 'loading' && (
+          <div className="allot__state">
+            <p className="allot__state-text">{t('allotErrorSub')}</p>
 
-              <PrimaryButton onClick={onRetryAssignment}>
-                {t('allotRetry')}
-              </PrimaryButton>
-            </div>
-          )}
+            <PrimaryButton onClick={onRetryAssignment}>
+              {t('allotRetry')}
+            </PrimaryButton>
+          </div>
+        )}
 
         {/* Assignment details */}
         {data && status !== 'loading' && (
           <>
             <div className="allot__cards">
-
               {/* Machine number */}
               <button
                 type="button"
                 className="allot-card allot-card--machine allot-card--tap"
-                onClick={() =>
-                  onOpenScreen('machine-inputs')
-                }
+                onClick={() => onOpenScreen('machine-inputs')}
               >
-                <span
-                  className="allot-card__badge"
-                  aria-hidden="true"
-                >
+                <span className="allot-card__badge" aria-hidden="true">
                   <CogIcon size={34} />
                 </span>
 
@@ -312,10 +337,7 @@ export default function MachineAllotmentScreen({
                   </strong>
                 </span>
 
-                <span
-                  className="allot-card__chevron"
-                  aria-hidden="true"
-                >
+                <span className="allot-card__chevron" aria-hidden="true">
                   <ChevronRightIcon size={22} />
                 </span>
               </button>
@@ -324,31 +346,21 @@ export default function MachineAllotmentScreen({
               <button
                 type="button"
                 className="allot-card allot-card--job allot-card--tap"
-                onClick={() =>
-                  onOpenScreen('product-dimensions')
-                }
+                onClick={() => onOpenScreen('product-dimensions')}
               >
-                <span
-                  className="allot-card__badge"
-                  aria-hidden="true"
-                >
+                <span className="allot-card__badge" aria-hidden="true">
                   <WrenchIcon size={34} />
                 </span>
 
                 <span className="allot-card__text">
-                  <span className="allot-card__label">
-                    {t('allotJob')}
-                  </span>
+                  <span className="allot-card__label">{t('allotJob')}</span>
 
                   <strong className="allot-card__value">
                     {data.product_type}
                   </strong>
                 </span>
 
-                <span
-                  className="allot-card__chevron"
-                  aria-hidden="true"
-                >
+                <span className="allot-card__chevron" aria-hidden="true">
                   <ChevronRightIcon size={22} />
                 </span>
               </button>
@@ -356,33 +368,20 @@ export default function MachineAllotmentScreen({
 
             {/* Actions */}
             <div className="allot__actions">
-              <PrimaryButton
-                onClick={handleNext}
-                disabled={starting}
-              >
-                {starting
-                  ? t('allotStarting')
-                  : t('allotNext')}
+              <PrimaryButton onClick={handleNext} disabled={starting}>
+                {starting ? (
+                  t('allotStarting')
+                ) : (
+                  <>
+                    {t('allotStartWork')}
+                    <ArrowRightIcon size={20} aria-hidden="true" />
+                  </>
+                )}
               </PrimaryButton>
-
-              {/* Start another shift */}
-              {/* <div className="allot__more">
-                <PrimaryButton
-                  variant="purple"
-                  onClick={() =>
-                    onOpenScreen('machine-allotment')
-                  }
-                >
-                  {t('allotStartAnotherShift')}
-                </PrimaryButton>
-              </div> */}
 
               {/* Assignment status error */}
               {startFailed && (
-                <p
-                  className="allot__api-error"
-                  role="alert"
-                >
+                <p className="allot__api-error" role="alert">
                   {t('allotStatusError')}
                 </p>
               )}

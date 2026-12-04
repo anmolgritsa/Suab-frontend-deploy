@@ -1,15 +1,15 @@
 /**
- * HomeScreen.jsx — the Labour Homepage (mockups 6.1 / 6.2, Part 3).
+ * HomeScreen.jsx — the Labour Homepage.
  *
  * Layout, top to bottom:
  *   1. top bar      SUAB company logo + language dropdown
- *   2. back chip    small ← pill ("Back to Machine Allotment") — reopens
- *                   the Machine Allotment screen to review the machine
- *                   details again
- *   3. shift timer  pale-blue pill counting up from the shift start
- *   4. action cards Raw Material Issue · Machine Breakdown (2 columns)
- *                   Output Defect · Other (2 columns)
- *   5. SOS          red emergency button pinned near the bottom
+ *   2. back pill    "Back to Machine" — reopens the Machine Allotment screen
+ *   3. status card  green "Working now" + the live shift timer (left),
+ *                   today's machine number (right)
+ *   4. problem grid "Any problem? Tap to report" — Raw Material Issue ·
+ *                   Machine Breakdown · Output Defect · Other (2 × 2)
+ *   5. footer       "End Shift & Submit" + the red SOS EMERGENCY button,
+ *                   both pinned to the bottom
  *
  * Behaviour (demo timings — see utils/shift.js):
  *   - The shift starts the first time the homepage is opened and is
@@ -31,27 +31,31 @@
  *     at 9 minutes instead of 5. The homepage announces the approval with
  *     an "Overtime Started" toast (once — persisted in the record) and an
  *     "Overtime Completed" toast when the approved window ends, but the
- *     overtime INDICATOR itself — the orange OVERTIME SHIFT badge with the
- *     clock-plus icon — appears ONLY once the REGULAR shift duration has
+ *     overtime INDICATOR itself — the orange OVERTIME SHIFT badge and the
+ *     orange timer — appears ONLY once the REGULAR shift duration has
  *     elapsed (isRegularShiftComplete, which ignores the extension): no
  *     overtime badge shows while the regular shift is still running.
  *
  * Props:
  *  - allottedMachine      today's confirmed machine allotment record
- *                         ({ machineId, machineName, … }) — shown in the
- *                         banner under the shift timer
+ *                         ({ machineId, … }) — fallback for the machine
+ *                         number when no supervisor assignment exists
  *  - onShiftEnd()        shift reached its full length → product submission
  *  - onOpenScreen(key)   open a screen: 'input-errors' |
  *                        'machine-defect' | 'output-errors' | 'other' |
- *                        'machine-allotment' (the back chip)
- *  - onResetDemo()       wipe all demo data (small link at the very bottom)
+ *                        'machine-allotment' (the back pill)
+ *  - onResetDemo()       wipe all demo data (small link at the end of the
+ *                        scrolling area)
+ *
+ * i18n keys needed: backToMachine, backToAllotment, workingNow, homeMachine,
+ * anyProblem, rawMaterialIssue, machineBreakdown, outputDefect, other,
+ * endShiftEarly, halfDayEndShift, overtimeShiftBadge, resetDemo.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import BrandLogo from '../components/BrandLogo.jsx';
 import LanguageDropdown from '../components/LanguageDropdown.jsx';
 import ShiftTimer from '../components/ShiftTimer.jsx';
-import ActionCard from '../components/ActionCard.jsx';
 import SosButton from '../components/SosButton.jsx';
 import WorkUpdateReminder from '../components/WorkUpdateReminder.jsx';
 import Toast from '../components/Toast.jsx';
@@ -60,10 +64,8 @@ import {
   ArrowLeftIcon,
   CheckCircleIcon,
   ClockPlusIcon,
-  CogIcon,
   DotsIcon,
   PackageIcon,
-  StopIcon,
   WrenchIcon,
 } from '../components/icons.jsx';
 import { useI18n } from '../i18n.jsx';
@@ -89,10 +91,7 @@ import {
   patchRequest,
 } from '../data/db.js';
 import { useStorageSync } from '../hooks/useStorageSync.js';
-import {
-  getEmployeeAssignment,
-  PRIORITY_OPTIONS,
-} from '../data/assignments.js';
+import { getEmployeeAssignment } from '../data/assignments.js';
 import { playUpdateChime } from '../utils/sound.js';
 import { overtimeExtensionMs, isRegularShiftComplete, shiftDurationMs } from '../utils/shift.js';
 
@@ -100,7 +99,32 @@ import { overtimeExtensionMs, isRegularShiftComplete, shiftDurationMs } from '..
     appears (the worker gets a confirmation window before it shows up). */
 const HALF_DAY_BUTTON_DELAY_MS = 3 * 60 * 1000;
 
-export default function HomeScreen({  onShiftEnd, onOpenScreen, onResetDemo }) {
+/** Small tick used on the End Shift button (kept local so this screen
+    needs no new icon export). */
+function CheckGlyph({ size = 18 }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m5 12.5 4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+export default function HomeScreen({
+  allottedMachine,
+  onShiftEnd,
+  onOpenScreen,
+  onResetDemo,
+}) {
   const { t } = useI18n();
   const [toast, setToast] = useState(null);
   const [reminderOpen, setReminderOpen] = useState(false);
@@ -108,8 +132,9 @@ export default function HomeScreen({  onShiftEnd, onOpenScreen, onResetDemo }) {
   // The supervisor's assignment for THIS worker (data/assignments.js —
   // written by the supervisor's "Assign Machine" screen). Read once per
   // mount: screens remount on navigation, so the read is always current.
-  // Purely additive — the labour flow below is untouched.
   const assignedJob = getEmployeeAssignment(getSession()?.employeeId);
+  const machineId =
+    assignedJob?.machineId ?? allottedMachine?.machineId ?? '—';
 
   // How many of this shift's alerts have already popped (persisted, so a
   // refresh never repeats one).
@@ -202,7 +227,6 @@ export default function HomeScreen({  onShiftEnd, onOpenScreen, onResetDemo }) {
   // mount? Seeded on the effect's first pass: a window that had already
   // ended before the homepage mounted stays silent.
   const overtimeCompletedRef = useRef(null);
-
 
   // Live resync: both requests re-read whenever the shared document
   // changes (another tab, another browser via the sync bridge, or this
@@ -382,15 +406,13 @@ export default function HomeScreen({  onShiftEnd, onOpenScreen, onResetDemo }) {
     onShiftEnd();
   }, [onShiftEnd]);
 
-  /* ---- card actions -------------------------------------------------------
-     Each card opens its report screen (Input Errors / Machine Defect /
-     Output Errors / Other). */
+  /* ---- work-update reminder -----------------------------------------------
+     Persist the update with the picked photo/video's metadata. The
+     reminder modal only calls this AFTER its mandatory-attachment check,
+     so `attachment` is always present here. The modal itself switches to
+     its "Update sent!" stage and closes when the worker taps Done — so
+     we only record + toast + chime here. */
   const handleSendUpdate = useCallback((attachment) => {
-    // Persist the update with the picked photo/video's metadata. The
-    // reminder modal only calls this AFTER its mandatory-attachment check,
-    // so `attachment` is always present here. The modal itself switches to
-    // its "Update sent!" stage and closes when the worker taps Done — so
-    // we only record + toast + chime here.
     saveWorkUpdate({ at: new Date().toISOString(), attachment });
     playUpdateChime(); // synthesised "sent" chime (utils/sound.js)
     setToast(t('updateSent'));
@@ -401,186 +423,158 @@ export default function HomeScreen({  onShiftEnd, onOpenScreen, onResetDemo }) {
   }, []);
 
   return (
-    <div className="home">
-      <header className="home__topbar">
-        <BrandLogo />
-        <LanguageDropdown />
-      </header>
+    <div className="hs-screen">
+      {/* ---- Top: navbar, back pill, status card (always visible) ---- */}
+      <div className="hs-top">
+        <header className="hs-nav">
+          <BrandLogo height={26} />
+          <LanguageDropdown />
+        </header>
 
-      {/* Back to the machine allotment — review today's machine details
-          again. Same white-chip language as the detail screens' back
-          button, widened into a small left-aligned pill (icon + short
-          label); positioning lives in .home__back (screens.css). */}
-      <button
-        type="button"
-        className="back-button home__back"
-        aria-label={t('backToAllotment')}
-        title={t('backToAllotment')}
-        onClick={() => onOpenScreen('machine-allotment')}
-      >
-        <ArrowLeftIcon size={18} aria-hidden="true" />
-        <span>{t('backToAllotment')}</span>
-      </button>
-
-      {startedAt && (
-        <ShiftTimer
-          startedAt={startedAt}
-          durationMs={shiftDurationMs(shiftType, overtimeHours)}
-          alertsShown={alertsShown}
-          onAlert={handleAlert}
-          onComplete={endShiftNow}
-          overtime={overtimeShiftStarted}
-        />
-      )}
-
-      {/* Overtime indicator — the ONLY overtime badge on this screen, and
-          it appears exclusively once the REGULAR shift duration has
-          elapsed (isRegularShiftComplete ignores the approved overtime
-          extension): the overtime tail of the SAME single timer has
-          begun. While the regular shift is still running NO overtime
-          badge shows — an approved request only stretches the timer and
-          toasts its approval. Orange pill + clock-plus icon distinguish
-          it from the regular blue timer; styling lives in .ot__badge. */}
-      {overtimeShiftStarted && (
-        <div className="ot__badge" role="status">
-          <ClockPlusIcon size={14} aria-hidden="true" />
-          <span>{t('overtimeShiftBadge')}</span>
-        </div>
-      )}
-
-      {/* Half-Day End Shift — appears 3 minutes AFTER the half-day request
-          is approved (see the approval effect above) and stays until the
-          shift ends; tapping it ends the shift immediately and moves to
-          Product Submission. */}
-      {halfDayButtonReady && (
-        <div className="home__halfday">
+        <div className="hs-backbar">
           <button
             type="button"
-            className="btn-primary btn-primary--success"
-            onClick={endShiftNow}
+            className="hs-back"
+            aria-label={t('backToAllotment')}
+            title={t('backToAllotment')}
+            onClick={() => onOpenScreen('machine-allotment')}
           >
-            <CheckCircleIcon size={20} />
-            <span>{t('halfDayEndShift')}</span>
+            <ArrowLeftIcon size={16} aria-hidden="true" />
+            <span>{t('backToMachine')}</span>
           </button>
         </div>
-      )}
 
-      {/* Today's machine — confirmed on the allotment screen. */}
-      {/* Today's machine + job — confirmed on the allotment screen. */}
-{/* {allottedMachine && (
-  <div className="machine-banner" role="status">
-    <div className="machine-chip machine-chip--machine">
-      <span className="machine-chip__icon" aria-hidden="true">
-        <CogIcon size={18} />
-      </span>
-      <span className="machine-chip__text">
-        <span className="machine-chip__label">{t('allotMachineNo')}</span>
-        <strong className="machine-chip__value">{allottedMachine.machineId}</strong>
-      </span>
-    </div>
-
-    <div className="machine-chip machine-chip--job">
-      <span className="machine-chip__icon" aria-hidden="true">
-        <WrenchIcon size={18} />
-      </span>
-      <span className="machine-chip__text">
-        <span className="machine-chip__label">{t('allotJob')}</span>
-        <strong className="machine-chip__value">{t('allotJobValue')}</strong>
-      </span>
-    </div>
-  </div>
-)} */}
-
-      {/* Assigned job — set by the supervisor's "Assign Machine" screen
-          (data/assignments.js). Additive banner: shows the assigned
-          machine, the job's priority and the raw material + target
-          quantity. Renders nothing until the supervisor assigns this
-          worker; the labour flow itself is untouched. */}
-      {assignedJob && (
-        <div className="labour-job" role="status">
-          <div className="labour-job__row">
-            <span className="labour-job__chip">
-              <CogIcon size={16} aria-hidden="true" />
-              <span className="labour-job__chip-text">
-                <small>{t('allotMachineNo')}</small>
-                <strong>{assignedJob.machineId}</strong>
-              </span>
+        {/* Live status: "Working now" + the shift timer, and the machine. */}
+        <section className="hs-status">
+          <div className="hs-status__left">
+            <span className="hs-status__live">
+              <span className="hs-status__dot" aria-hidden="true" />
+              {t('workingNow')}
             </span>
-            <span
-              className={`labour-job__prio labour-job__prio--${assignedJob.priority}`}
-            >
-              {t(
-                PRIORITY_OPTIONS.find((p) => p.id === assignedJob.priority)
-                  ?.labelKey ?? 'supAssignNormal',
-              )}
-            </span>
+            {startedAt && (
+              <ShiftTimer
+                startedAt={startedAt}
+                durationMs={shiftDurationMs(shiftType, overtimeHours)}
+                alertsShown={alertsShown}
+                onAlert={handleAlert}
+                onComplete={endShiftNow}
+                overtime={overtimeShiftStarted}
+              />
+            )}
           </div>
-          <p className="labour-job__line">
-            {assignedJob.material} · {t('assignedQuantity')}:{' '}
-            {assignedJob.output?.targetQuantity}
-          </p>
-        </div>
-      )}
 
-      <main className="home__grid">
-        <ActionCard
-          color="amber"
-          icon={<PackageIcon size={40} />}
-          label={t('rawMaterialIssue')}
-          onClick={() => onOpenScreen('input-errors')}
-        />
-        <ActionCard
-          color="blue"
-          icon={<WrenchIcon size={40} />}
-          label={t('machineBreakdown')}
-          onClick={() => onOpenScreen('machine-defect')}
-        />
-        <ActionCard
-          color="green"
-          icon={<AlertTriangleIcon size={40} />}
-          label={t('outputDefect')}
-          onClick={() => onOpenScreen('output-errors')}
-        />
-        <ActionCard
-          color="slate"
-          icon={<DotsIcon size={40} />}
-          label={t('other')}
-          onClick={() => onOpenScreen('other')}
-        />
-      </main>
+          <div className="hs-status__machine">
+            <span className="hs-status__machine-label">{t('homeMachine')}</span>
+            <strong className="hs-status__machine-no">{machineId}</strong>
+          </div>
+        </section>
 
-      {/* End Shift — ALWAYS available while a shift is running. Lets the
-          worker end the shift manually at any moment (no waiting for the
-          timer's auto-end) and goes straight to Product Submission, the
-          same route the timer's auto-end uses (onShiftEnd → App's
-          setScreen('product-submission')). endShiftNow is the ONE shared
-          shift-end path (clears the shift, closes the reminder, navigates),
-          so this button adds no new teardown logic. Blue pill + stop icon,
-          matching the app's .btn-primary standard (54px control height,
-          999px pill radius, 16px/700 label). Sits right above the SOS
-          button — the SOS keeps its margin-top:auto pin, so this button
-          renders immediately before it at the bottom of the screen. */}
-      {startedAt && (
-        <div className="home__endshift">
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={endShiftNow}
-          >
-            <StopIcon size={18} aria-hidden="true" />
-            <span>{t('endShiftEarly')}</span>
-          </button>
-        </div>
-      )}
+        {/* Overtime indicator — the ONLY overtime badge on this screen, and
+            it appears exclusively once the REGULAR shift duration has
+            elapsed (isRegularShiftComplete ignores the approved overtime
+            extension). While the regular shift is still running NO overtime
+            badge shows — an approved request only stretches the timer and
+            toasts its approval. */}
+        {overtimeShiftStarted && (
+          <div className="hs-ot">
+            <div className="ot__badge" role="status">
+              <ClockPlusIcon size={14} aria-hidden="true" />
+              <span>{t('overtimeShiftBadge')}</span>
+            </div>
+          </div>
+        )}
 
-      <div className="home__sos">
-        <SosButton onNotify={setToast} />
+        {/* Half-Day End Shift — appears 3 minutes AFTER the half-day request
+            is approved (see the approval effect above) and stays until the
+            shift ends; tapping it ends the shift immediately and moves to
+            Product Submission. */}
+        {halfDayButtonReady && (
+          <div className="hs-halfday">
+            <button
+              type="button"
+              className="btn-primary btn-primary--success"
+              onClick={endShiftNow}
+            >
+              <CheckCircleIcon size={20} />
+              <span>{t('halfDayEndShift')}</span>
+            </button>
+          </div>
+        )}
       </div>
 
-      <footer className="home__footer">
-        <button type="button" className="link-button" onClick={onResetDemo}>
+      {/* ---- Middle: report a problem (scrolls on short screens) ---- */}
+      <main className="hs-body">
+        <h2 className="hs-heading">{t('anyProblem')}</h2>
+
+        <div className="hs-grid">
+          <button
+            type="button"
+            className="hs-card hs-card--amber"
+            onClick={() => onOpenScreen('input-errors')}
+          >
+            <span className="hs-card__badge" aria-hidden="true">
+              <PackageIcon size={26} />
+            </span>
+            <span className="hs-card__label">{t('rawMaterialIssue')}</span>
+          </button>
+
+          <button
+            type="button"
+            className="hs-card hs-card--blue"
+            onClick={() => onOpenScreen('machine-defect')}
+          >
+            <span className="hs-card__badge" aria-hidden="true">
+              <WrenchIcon size={26} />
+            </span>
+            <span className="hs-card__label">{t('machineBreakdown')}</span>
+          </button>
+
+          <button
+            type="button"
+            className="hs-card hs-card--green"
+            onClick={() => onOpenScreen('output-errors')}
+          >
+            <span className="hs-card__badge" aria-hidden="true">
+              <AlertTriangleIcon size={26} />
+            </span>
+            <span className="hs-card__label">{t('outputDefect')}</span>
+          </button>
+
+          <button
+            type="button"
+            className="hs-card hs-card--slate"
+            onClick={() => onOpenScreen('other')}
+          >
+            <span className="hs-card__badge" aria-hidden="true">
+              <DotsIcon size={26} />
+            </span>
+            <span className="hs-card__label">{t('other')}</span>
+          </button>
+        </div>
+
+        <button type="button" className="hs-reset" onClick={onResetDemo}>
           {t('resetDemo')}
         </button>
+      </main>
+
+      {/* ---- Footer: End Shift + SOS, pinned ---- */}
+      <footer className="hs-footer">
+        {/* End Shift — ALWAYS available while a shift is running. Lets the
+            worker end the shift manually at any moment and goes straight to
+            Product Submission, the same route the timer's auto-end uses.
+            endShiftNow is the ONE shared shift-end path (clears the shift,
+            closes the reminder, navigates), so this button adds no new
+            teardown logic. */}
+        {startedAt && (
+          <button type="button" className="hs-endshift" onClick={endShiftNow}>
+            <CheckGlyph size={18} />
+            <span>{t('endShiftEarly')}</span>
+          </button>
+        )}
+
+        <div className="hs-sos">
+          <SosButton onNotify={setToast} />
+        </div>
       </footer>
 
       <WorkUpdateReminder

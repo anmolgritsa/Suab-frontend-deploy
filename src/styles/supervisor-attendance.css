@@ -1,22 +1,58 @@
 /* ==========================================================================
-   Supervisor — Attendance screen (.supat__*)
+   Supervisor — Attendance screen (.supat__*)  — full file, redesigned
    --------------------------------------------------------------------------
-   Opened from the dashboard's "Attendance" card. Reuses the labour
-   homepage's shell (.home, .home__topbar, .home__back) and the app's card
-   language (white cards, soft shadows, standard control height); everything
-   below is scoped to .supat__* so no shared rule is touched.
+   REPLACE the old "Supervisor — Attendance screen" block in screens.css with
+   this file. Opened from the dashboard's "Attendance" card. Reuses the
+   labour homepage's shell (.home, .home__topbar, .home__back); everything
+   below is scoped to .supat / .supat__* so no shared rule is touched.
    ========================================================================== */
+
+/* ---------- page shell ---------- */
+.home.supat {
+  padding-top: 20px;
+}
+
+.supat .home__back {
+  height: 42px;
+  padding: 0 18px 0 14px;
+  margin-top: 18px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.supat .screen__title {
+  align-self: flex-start;
+  width: 100%;
+  margin-top: 18px;
+  text-align: left;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: #0f172a;
+}
+
+.supat .screen__subtitle {
+  align-self: flex-start;
+  width: 100%;
+  margin-top: 6px;
+  text-align: left;
+  font-size: 14px;
+  color: #475569;
+}
+
 .supat__body {
   width: 100%;
-  max-width: 380px;
+  max-width: none;
   display: flex;
   flex-direction: column;
   gap: 16px;
-  margin-top: 14px;
+  margin-top: 18px;
   padding-bottom: 32px;
 }
 
-/* ---- date switcher: prev/next arrows + a strip of day chips ---- */
+/* ---------- date switcher: prev/next arrows + a strip of day chips ---------- */
 .supat__dates {
   display: flex;
   align-items: center;
@@ -27,22 +63,31 @@
   width: 40px;
   height: 40px;
   flex-shrink: 0;
-  border: 1.5px solid var(--border);
+  border: 1.5px solid #e5e9f2;
   border-radius: 50%;
-  background: var(--card);
-  color: var(--text);
+  background: #ffffff;
+  color: #0f172a;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.06);
   transition: background 0.12s ease, transform 0.12s ease;
 }
 
 .supat__arrow:hover {
-  background: var(--blue-soft);
+  background: #eaf0ff;
   transform: translateY(-1px);
 }
 
+.supat__arrow:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+
+/* Chips keep a fixed width (about five fit across a phone); the strip
+   scrolls sideways for the rest. */
 .supat__strip {
   flex: 1;
   min-width: 0;
@@ -50,7 +95,8 @@
   gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding: 2px;
+  scroll-snap-type: x proximity;
+  padding: 4px 2px 8px;
 }
 
 .supat__strip::-webkit-scrollbar {
@@ -58,42 +104,46 @@
 }
 
 .supat__day {
-  flex: 1;
-  min-width: 44px;
-  border: 1.5px solid var(--border);
-  border-radius: 12px;
-  background: var(--card);
-  padding: 6px 2px;
+  flex: 0 0 auto;
+  width: 54px;
+  padding: 8px 2px;
+  border: 1.5px solid #e5e9f2;
+  border-radius: 16px;
+  background: #ffffff;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1px;
+  gap: 2px;
   cursor: pointer;
+  scroll-snap-align: center;
+  box-shadow: 0 4px 12px rgba(30, 58, 138, 0.06);
   transition: background 0.12s ease, border-color 0.12s ease;
 }
 
 .supat__day:hover {
-  border-color: var(--blue);
+  border-color: #1d4ed8;
 }
 
 .supat__day-name {
   font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--text-soft);
+  color: #475569;
 }
 
 .supat__day-num {
-  font-size: 14px;
+  font-size: 18px;
   font-weight: 800;
-  color: var(--text);
+  line-height: 1.1;
+  color: #0f172a;
 }
 
-/* The selected day — filled with the app's primary blue. */
+/* The selected day — solid primary blue. */
 .supat__day--on {
-  background: var(--blue);
-  border-color: var(--blue);
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  box-shadow: 0 8px 18px rgba(29, 78, 216, 0.3);
 }
 
 .supat__day--on .supat__day-name,
@@ -101,134 +151,15 @@
   color: #ffffff;
 }
 
-/* Today's chip gets a soft blue ring even when not selected. */
+/* Today's chip gets a blue outline even when not selected. */
 .supat__day--today:not(.supat__day--on) {
-  border-color: var(--blue);
+  border-color: #1d4ed8;
 }
 
-/* ---- roster: one compact row per labourer ---- */
-.supat__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.supat__row {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: var(--radius-input);
-  background: var(--card);
-  border: 1.5px solid var(--border);
-  box-shadow: var(--shadow-card);
-}
-
-/* Initials avatar — colored circle, the same soft palette the dashboard's
-   action cards use. */
-.supat__avatar {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.supat__avatar--blue {
-  background: var(--blue-soft);
-  color: var(--blue);
-}
-
-.supat__avatar--green {
-  background: #e2f6e9;
-  color: #1d7a46;
-}
-
-.supat__avatar--amber {
-  background: #fdeedd;
-  color: #8a5a10;
-}
-
-.supat__avatar--purple {
-  background: #f1ecfe;
-  color: #6a4fd8;
-}
-
-.supat__avatar--coral {
-  background: var(--coral-soft);
-  color: #c23a55;
-}
-
-/* Name + ID column. */
-.supat__text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 1;
-}
-
-.supat__text strong {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.supat__text small {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-soft);
-}
-
-/* Check-in time — clock icon + green text for a present labourer. */
-.supat__time {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 800;
-  color: #1d7a46;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-/* Status badges — green when present, amber when not. */
-.supat__badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.supat__badge--on {
-  background: #e2f6e9;
-  color: #1d7a46;
-}
-
-.supat__badge--off {
-  background: #fdeedd;
-  color: #8a5a10;
-}
-
-/* ---- day summary: Total Present + Total Employees (the API's summary) ----
-   Two compact stat chips between the date strip and the roster — the same
-   card language as the roster rows (white card, soft border + shadow), with
-   the app's green/blue accents matching the avatar palette. */
+/* ---------- day summary: Total Present + Total Employees ---------- */
 .supat__summary {
   display: flex;
-  gap: 10px;
+  gap: 12px;
 }
 
 .supat__stat {
@@ -236,55 +167,173 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 12px 10px;
-  border-radius: var(--radius-input);
-  border: 1.5px solid var(--border);
-  background: var(--card);
-  box-shadow: var(--shadow-card);
+  gap: 4px;
+  padding: 16px 10px 14px;
+  border: 1.5px solid #e5e9f2;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(30, 58, 138, 0.07);
 }
 
 .supat__stat-value {
-  font-size: 20px;
+  font-size: 34px;
   font-weight: 800;
-  line-height: 1.1;
-  color: var(--text);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: #0f172a;
 }
 
 .supat__stat-label {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.4px;
-  text-transform: uppercase;
-  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #475569;
 }
 
-/* Present count — the roster's green. */
+/* Present count — green card. */
 .supat__stat--present {
-  background: #e2f6e9;
+  background: #e2f6e5;
   border-color: #bfe8cd;
 }
 
 .supat__stat--present .supat__stat-value,
 .supat__stat--present .supat__stat-label {
-  color: #1d7a46;
+  color: #15803d;
 }
 
-/* Roster size — the app's primary blue (same pairing as the blue avatar). */
+/* Roster size — blue card with a clear blue outline. */
 .supat__stat--total {
-  background: var(--blue-soft);
-  border-color: var(--blue);
+  background: #eaf0ff;
+  border-color: #1d4ed8;
 }
 
 .supat__stat--total .supat__stat-value,
 .supat__stat--total .supat__stat-label {
-  color: var(--blue);
+  color: #1d4ed8;
 }
 
-/* ---- loading / empty / error states ----
-   Same pattern as the Machine Allotment screen's .allot__state: the shared
-   spinner re-themed to the primary blue, a quiet message, and (on error) a
-   retry button. */
+/* ---------- roster: one card per labourer ---------- */
+.supat__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.supat__row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1.5px solid #e5e9f2;
+  border-radius: 20px;
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(30, 58, 138, 0.07);
+}
+
+/* Initials avatar — pastel circle with coloured initials. */
+.supat__avatar {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.supat__avatar--blue {
+  background: #e0ebfd;
+  color: #1d4ed8;
+}
+
+.supat__avatar--green {
+  background: #dff5e4;
+  color: #15803d;
+}
+
+.supat__avatar--amber {
+  background: #fdeccf;
+  color: #b45309;
+}
+
+.supat__avatar--purple {
+  background: #ece6fd;
+  color: #6d4de0;
+}
+
+.supat__avatar--coral {
+  background: #fde3e6;
+  color: #c0334d;
+}
+
+/* Name + ID column. */
+.supat__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.supat__text strong {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #0f172a;
+}
+
+.supat__text small {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #475569;
+}
+
+/* Check-in time — clock icon + green text for a present labourer. */
+.supat__time {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 800;
+  color: #15803d;
+  white-space: nowrap;
+}
+
+/* Status badges — green when present, amber when not. */
+.supat__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.supat__badge--on {
+  background: #e2f6e5;
+  border-color: #c4ebcc;
+  color: #15803d;
+}
+
+.supat__badge--off {
+  background: #fff1d9;
+  border-color: #f8dfb4;
+  color: #b45309;
+}
+
+/* ---------- loading / empty / error states ---------- */
 .supat__state {
   width: 100%;
   display: flex;
@@ -296,14 +345,48 @@
 }
 
 .supat__state .loc-spinner {
-  --att: var(--blue);
-  --att-soft: var(--blue-soft);
+  --att: #1d4ed8;
+  --att-soft: #eaf0ff;
   margin-top: 0;
 }
 
 .supat__state-text {
-  font-size: 14px;
-  color: var(--text-soft);
-  line-height: 1.45;
   max-width: 280px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: #475569;
+}
+
+/* ---------- bottom nav ---------- */
+.home.supat .sup__nav-item {
+  font-size: 12px;
+}
+
+.home.supat .sup__nav-item--active {
+  color: #1d4ed8;
+}
+
+@media (max-width: 360px) {
+  .supat .screen__title {
+    font-size: 25px;
+  }
+
+  .supat__row {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .supat__avatar {
+    width: 44px;
+    height: 44px;
+  }
+
+  .supat__badge {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  .supat__day {
+    width: 50px;
+  }
 }

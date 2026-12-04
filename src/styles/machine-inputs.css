@@ -1,193 +1,233 @@
-/* machine-inputs.css — Machine Inputs screen (Option B, bold)
-   Colour is used ONLY on text and on the highlight behind text.
-   Blue and orange are taken from the "Today's Machine" screen. */
+/* machine-inputs.css — matches the "Machine Inputs" card design */
 
 .mi-screen {
-  --mi-ink: #0f1f4a;          /* navy: headings and names */
-  --mi-muted: #55627e;        /* grey-blue: small notes */
-  --mi-line: #e6eaf1;         /* neutral hairline */
-  --mi-bg: #ffffff;
+  --mi-bg: #f3f6ff;
+  --mi-ink: #0f172a;
+  --mi-muted: #475569;
+  --mi-primary: #1d4ed8;
+  --mi-border: #e5e9f2;
+  --mi-media-bg: #eef2fb;
+  --mi-tag: #8a4310;
+  --mi-grade-bg: #e3ecfd;
+  --mi-grade-ink: #1e3a8a;
+  --mi-spec-bg: #fdecd3;
+  --mi-spec-ink: #7c3a0d;
 
-  --mi-blue: #1d5fd1;
-  --mi-blue-bg: #dfeaff;
-  --mi-orange: #b35c0a;
-  --mi-orange-bg: #ffe8cc;
-
-  height: 100vh;
-  height: 100dvh;
   display: flex;
   flex-direction: column;
+  height: 100dvh;
   background: var(--mi-bg);
   color: var(--mi-ink);
-  font-size: 16px;
-  line-height: 1.45;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  box-sizing: border-box;
 }
 
-.mi-screen h1,
-.mi-screen h2,
-.mi-screen dt,
-.mi-screen dd {
-  margin: 0;
+.mi-screen *,
+.mi-screen *::before,
+.mi-screen *::after {
+  box-sizing: border-box;
 }
 
-/* ---------- Fixed top ---------- */
+/* ---------- Top (fixed) ---------- */
+
 .mi-fixed {
   flex: none;
-  background: var(--mi-bg);
-  border-bottom: 1px solid var(--mi-line);
-  padding: 0 20px 16px;
+  padding: 20px 20px 0;
 }
 
 .mi-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 0;
 }
 
-/* Back arrow row, just below the navbar */
 .mi-backbar {
-  display: flex;
-  align-items: center;
-  padding-bottom: 4px;
+  margin-top: 22px;
 }
 
 .mi-back {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-left: -10px;
-  padding: 0;
-  border: 0;
-  background: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--mi-border);
+  border-radius: 999px;
+  background: #fff;
   color: var(--mi-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
 }
 
 .mi-heading {
-  text-align: center;
+  margin-top: 22px;
 }
 
 .mi-heading__title {
-  font-size: 26px;
-  line-height: 1.2;
+  margin: 0;
+  font-size: 28px;
   font-weight: 800;
-  color: var(--mi-ink);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
 }
 
 .mi-heading__sub {
-  margin: 4px 0 0;
+  margin: 6px 0 0;
   font-size: 14px;
-  font-weight: 500;
   color: var(--mi-muted);
 }
 
-/* ---------- Centred data ---------- */
+/* ---------- Body (scrolls if several materials) ---------- */
+
 .mi-body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  padding: 20px 20px 16px;
   display: flex;
-  padding: 24px 20px;
+  flex-direction: column;
+  gap: 16px;
 }
-
-.mi-mid {
-  margin: auto;
-  width: 100%;
-  max-width: 480px;
-  text-align: center;
-}
-
-.mi-item + .mi-item {
-  margin-top: 32px;
-}
-
-/* ---------- Table: one per material ---------- */
-.mi-table {
-  width: 100%;
-  border-collapse: collapse;
-  table-layout: fixed;
-}
-
-/* "Material 1" label above the table */
-.mi-item__tag {
-  caption-side: top;
-  text-align: center;
-  padding: 0 0 12px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--mi-orange);
-}
-
-.mi-row th,
-.mi-row td {
-  padding: 14px 4px;
-  border-top: 1px solid var(--mi-line);
-  vertical-align: middle;
-}
-
-.mi-row:last-child th,
-.mi-row:last-child td {
-  border-bottom: 1px solid var(--mi-line);
-}
-
-/* Material name: full-width first row */
-.mi-row--name td {
-  text-align: center;
-  font-size: 28px;
-  line-height: 1.15;
-  font-weight: 800;
-  color: var(--mi-ink);
-  overflow-wrap: anywhere;
-}
-
-/* Left column: label. Right column: value. */
-.mi-row th {
-  width: 42%;
-  text-align: left;
-  font-weight: 700;
-}
-
-.mi-row td {
-  text-align: right;
-}
-
-/* The text itself carries the colour and highlight */
-.mi-row th span,
-.mi-row td span {
-  display: inline-block;
-  max-width: 100%;
-  border-radius: 8px;
-  overflow-wrap: anywhere;
-}
-
-.mi-row th span {
-  padding: 3px 10px;
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.mi-row td span {
-  padding: 5px 12px;
-  font-size: 22px;
-  line-height: 1.2;
-  font-weight: 800;
-}
-
-.mi-row--grade span { color: var(--mi-blue);   background: var(--mi-blue-bg); }
-.mi-row--spec  span { color: var(--mi-orange); background: var(--mi-orange-bg); }
 
 .mi-empty {
-  font-size: 18px;
-  font-weight: 600;
+  margin: auto;
+  color: var(--mi-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+/* ---------- Card ---------- */
+
+.mi-card {
+  flex: none;
+  padding: 18px;
+  background: #fff;
+  border-radius: 28px;
+  box-shadow: 0 8px 28px rgba(30, 58, 138, 0.08);
+}
+
+.mi-card__media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 176px;
+  padding: 12px;
+  background: var(--mi-media-bg);
+  border-radius: 20px;
+}
+
+.mi-card__media img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.mi-card__tag {
+  margin: 18px 0 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mi-tag);
+}
+
+.mi-card__name {
+  margin: 4px 0 16px;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.mi-card__rows {
+  margin: 0;
+}
+
+.mi-card__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--mi-border);
+}
+
+.mi-card__row dt {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--mi-muted);
 }
 
-.mi-back:focus-visible {
-  outline: 3px solid var(--mi-blue);
-  outline-offset: 2px;
+.mi-card__row dd {
+  margin: 0;
+}
+
+.mi-pill {
+  display: inline-block;
+  padding: 8px 16px;
+  border-radius: 16px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+.mi-pill--grade {
+  background: var(--mi-grade-bg);
+  color: var(--mi-grade-ink);
+}
+
+.mi-pill--spec {
+  background: var(--mi-spec-bg);
+  color: var(--mi-spec-ink);
+}
+
+/* ---------- Footer (pinned) ---------- */
+
+.mi-footer {
+  flex: none;
+  padding: 12px 20px calc(20px + env(safe-area-inset-bottom, 0px));
+}
+
+.mi-continue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 60px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mi-primary);
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(29, 78, 216, 0.3);
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.mi-continue:hover {
+  background: #1e40af;
+}
+
+.mi-continue:active {
+  transform: scale(0.985);
+}
+
+.mi-back:focus-visible,
+.mi-continue:focus-visible {
+  outline: 3px solid #93b4fb;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mi-continue {
+    transition: none;
+  }
 }

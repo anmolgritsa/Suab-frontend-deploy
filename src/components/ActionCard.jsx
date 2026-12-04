@@ -60,6 +60,7 @@ export default function ActionCard({
         type="button"
         className="action-card action-card--wide"
         style={style}
+        data-color={color}
         disabled={disabled}
         onClick={onClick}
       >
@@ -79,6 +80,7 @@ export default function ActionCard({
       type="button"
       className="action-card"
       style={style}
+      data-color={color}
       disabled={disabled}
       onClick={onClick}
     >

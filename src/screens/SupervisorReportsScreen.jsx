@@ -18,16 +18,18 @@
  *   1. top bar      SUAB company logo + language dropdown
  *   2. back chip    round back button → the supervisor dashboard
  *   3. title        "Reports" + one-line hint
- *   4. date picker  native date input (defaults to 3 Dec 2026 in this demo;
- *                   use today's date for live data) — filters the
- *                   history to the chosen day
- *   5. cards        one collapsible card per submission that day —
+ *   4. date field   shows the chosen day as DD-MM-YYYY with a chevron; a
+ *                   transparent native date input sits on top, so a tap
+ *                   anywhere opens the OS date picker (defaults to
+ *                   3 Dec 2026 in this demo; use today's date for live data)
+ *   5. count        "N REPORTS" — how many submissions that day
+ *   6. cards        one collapsible card per submission that day —
  *                   initials avatar, labour name, employee code, machine
- *                   number and a view icon; expanding reveals the
- *                   assignment (title + status chip), the metric chips
- *                   (target, successful, rejected, reusable), the product
- *                   type, the labourer's notes and the attachment link
- *   6. bottom nav   the shared SupervisorBottomNav — Reports is active,
+ *                   number, a round eye badge and a chevron; expanding
+ *                   reveals the assignment (title + status chip), the metric
+ *                   chips (target, successful, rejected, reusable), the
+ *                   product type, the labourer's notes and the attachment
+ *   7. bottom nav   the shared SupervisorBottomNav — Reports is active,
  *                   Home returns to the dashboard, Alerts opens the
  *                   alerts screen
  *
@@ -35,6 +37,12 @@
  * pattern (spinner + message + retry button) with this screen's palette.
  * Records group by the local day of `submitted_at`, newest first; one
  * malformed record is skipped, never fatal.
+ *
+ * i18n keys used: supRepBack, supRepTitle, supRepSub, supRepDateLabel,
+ * supRepLoading, supRepError, supRepRetry, supRepNoData, supRepExpand,
+ * supRepCollapse, supRepTarget, supRepSuccess, supRepRejected,
+ * supRepReusable, supRepAttachment, and NEW: supRepReport (singular,
+ * "Report") and supRepReports (plural, "Reports").
  *
  * Props:
  *  - onBack()         return to the Supervisor dashboard
@@ -369,14 +377,15 @@ const STATUS_STYLES = {
   completed: 'green',
 };
 
-// The day the screen opens on (3 Dec 2026, i.e. 3-12-26), as YYYY-MM-DD.
+// The day the screen opens on (3 Dec 2026), as YYYY-MM-DD.
 // Demo only — for live data, switch the initial state back to todayStr().
 const DEFAULT_DATE = '2026-12-03';
+
+const pad = (n) => String(n).padStart(2, '0');
 
 // Today's date as a YYYY-MM-DD string (the native date input's format).
 function todayStr() {
   const now = new Date();
-  const pad = (n) => String(n).padStart(2, '0');
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
@@ -384,8 +393,13 @@ function todayStr() {
 function dayKeyOf(iso) {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return null;
-  const pad = (n) => String(n).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+// 'YYYY-MM-DD' → 'DD-MM-YYYY' for the date field's display ('' stays '').
+function displayDate(value) {
+  const [y, m, d] = String(value || '').split('-');
+  return y && m && d ? `${d}-${m}-${y}` : '';
 }
 
 /**
@@ -396,6 +410,7 @@ function toRow(record, index) {
   const labour = record?.labour ?? {};
   const assignment = record?.assignment ?? {};
   const status = assignment.status ?? null;
+  const time = new Date(record?.submitted_at).getTime();
   return {
     id: record?.id ?? `wh-${index}`,
     name: labour.name || '—',
@@ -412,6 +427,7 @@ function toRow(record, index) {
     notes: record?.notes || null,
     attachmentUrl: record?.attachment_url || null,
     dateKey: dayKeyOf(record?.submitted_at),
+    submittedAt: Number.isNaN(time) ? 0 : time,
     color: AVATAR_COLORS[index % AVATAR_COLORS.length],
   };
 }
@@ -423,35 +439,41 @@ export default function SupervisorReportsScreen({ onBack, onOpenAlerts }) {
 
   // The loaded work history:
   //   { status: 'loading' | 'ready' | 'error', rows: [<card rows>] }
-  // Rows render only when 'ready'.
   const [history, setHistory] = useState({ status: 'loading', rows: [] });
 
   // Bumped by the retry button so the load effect re-runs.
   const [reloadToken, setReloadToken] = useState(0);
 
-  // Guards against a slow earlier response overwriting a newer one: only
-  // the latest request may apply its result.
+  // Only the latest request may apply its result.
   const requestRef = useRef(0);
+
+  // The native date input — opened programmatically on tap.
+  const dateInputRef = useRef(null);
 
   // Which card is expanded (null = all collapsed).
   const [expandedId, setExpandedId] = useState(null);
 
-  // The selected day as a YYYY-MM-DD string (native date input value).
-  // Defaults to 3 Dec 2026 in this demo.
+  // The selected day as a YYYY-MM-DD string. Defaults to 3 Dec 2026 (demo).
   const [dateStr, setDateStr] = useState(DEFAULT_DATE);
 
   /* ### fetch */
-  // Load the work history (demo data here — no API call). Runs on mount and
-  // on retry. The 'loading' reset lives in the retry handler and the
-  // initial state — not here.
   useEffect(() => {
     const requestId = requestRef.current + 1;
     requestRef.current = requestId;
 
     fetchDemoWorkHistory()
       .then((records) => {
-        if (requestRef.current !== requestId) return; // a newer request exists
-        setHistory({ status: 'ready', rows: records.map(toRow) });
+        if (requestRef.current !== requestId) return;
+        const rows = (Array.isArray(records) ? records : [])
+          .map((record, index) => {
+            try {
+              return toRow(record, index);
+            } catch {
+              return null; // one malformed record is skipped, never fatal
+            }
+          })
+          .filter(Boolean);
+        setHistory({ status: 'ready', rows });
       })
       .catch(() => {
         if (requestRef.current !== requestId) return;
@@ -460,8 +482,6 @@ export default function SupervisorReportsScreen({ onBack, onOpenAlerts }) {
   }, [reloadToken]);
 
   /* ### helpers */
-  // Two-letter initials for a labourer's avatar circle (same helper as the
-  // attendance screen).
   function initials(name) {
     return name
       .split(' ')
@@ -471,20 +491,34 @@ export default function SupervisorReportsScreen({ onBack, onOpenAlerts }) {
       .toUpperCase();
   }
 
-  // Retry the failed load: back to loading, then the effect re-runs.
   function retry() {
     setHistory({ status: 'loading', rows: [] });
     setReloadToken((token) => token + 1);
   }
 
+  // Open the OS date picker wherever the field is tapped (some desktop
+  // browsers only open it from the input's own icon otherwise).
+  function openPicker() {
+    try {
+      dateInputRef.current?.showPicker?.();
+    } catch {
+      /* older browsers: the transparent input still receives the tap */
+    }
+  }
+
+  function changeDate(value) {
+    if (!value) return; // the native "clear" button — keep the last day
+    setDateStr(value);
+    setExpandedId(null);
+  }
+
   /* ### derived */
-  // The chosen day's rows, newest submission first (the data is already
-  // newest first; the sort keeps that guarantee if it ever changes).
+  // The chosen day's rows, newest submission first.
   const dayRows =
     history.status === 'ready'
       ? history.rows
           .filter((row) => row.dateKey === dateStr)
-          .sort((a, b) => String(b.dateKey).localeCompare(String(a.dateKey)))
+          .sort((a, b) => b.submittedAt - a.submittedAt)
       : [];
 
   return (
@@ -508,19 +542,24 @@ export default function SupervisorReportsScreen({ onBack, onOpenAlerts }) {
       <p className="screen__subtitle">{t('supRepSub')}</p>
 
       <main className="suprep__body">
-        {/* Date picker — native input, defaults to 3 Dec 2026 (demo). */}
-        <label className="suprep__date">
-          <CalendarIcon size={18} aria-hidden="true" />
+        {/* Date field — DD-MM-YYYY + chevron; the transparent native input
+            on top opens the picker. */}
+        <label className="suprep__date" onClick={openPicker}>
+          <CalendarIcon size={20} aria-hidden="true" />
+          <span className="suprep__date-value" aria-hidden="true">
+            {displayDate(dateStr)}
+          </span>
+          <ChevronDownIcon size={18} className="suprep__date-chevron" aria-hidden="true" />
           <input
+            ref={dateInputRef}
             type="date"
             value={dateStr}
             max={todayStr()}
             aria-label={t('supRepDateLabel')}
-            onChange={(event) => setDateStr(event.target.value)}
+            onChange={(event) => changeDate(event.target.value)}
           />
         </label>
 
-        {/* Loading — the shared spinner + a quiet message. */}
         {history.status === 'loading' && (
           <div className="suprep__state" role="status">
             <span className="loc-spinner" aria-hidden="true" />
@@ -528,7 +567,6 @@ export default function SupervisorReportsScreen({ onBack, onOpenAlerts }) {
           </div>
         )}
 
-        {/* Error — message + retry (the load effect re-runs on click). */}
         {history.status === 'error' && (
           <div className="suprep__state">
             <p className="suprep__state-text">{t('supRepError')}</p>
@@ -536,118 +574,123 @@ export default function SupervisorReportsScreen({ onBack, onOpenAlerts }) {
           </div>
         )}
 
-        {/* Ready — the day's cards, or the empty state when none. */}
         {history.status === 'ready' &&
           (dayRows.length > 0 ? (
-            <ul className="suprep__list">
-              {dayRows.map((row) => (
-                <li key={row.id} className="suprep__card">
-                  <button
-                    type="button"
-                    className="suprep__head"
-                    aria-expanded={expandedId === row.id}
-                    onClick={() =>
-                      setExpandedId((current) => (current === row.id ? null : row.id))
-                    }
-                  >
-                    <span
-                      className={`suprep__avatar suprep__avatar--${row.color}`}
-                      aria-hidden="true"
-                    >
-                      {initials(row.name)}
-                    </span>
-                    <span className="suprep__text">
-                      <strong>{row.name}</strong>
-                      <small>
-                        {row.code}
-                        {row.machine ? ` · ${row.machine}` : ''}
-                      </small>
-                    </span>
-                    <span className="suprep__view">
-                      <EyeIcon size={16} aria-hidden="true" />
-                      <ChevronDownIcon
-                        size={16}
-                        className="suprep__chevron"
-                        aria-hidden="true"
-                      />
-                      <span className="sr-only">
-                        {expandedId === row.id
-                          ? t('supRepCollapse')
-                          : t('supRepExpand')}
-                      </span>
-                    </span>
-                  </button>
+            <section className="suprep__section">
+              {/* Count label — "3 REPORTS". */}
+              <p className="suprep__count" aria-live="polite">
+                {dayRows.length}{' '}
+                {dayRows.length === 1 ? t('supRepReport') : t('supRepReports')}
+              </p>
 
-                  {expandedId === row.id && (
-                    <div className="suprep__detail">
-                      {/* Assignment title + status chip. */}
-                      <p className="suprep__job">
-                        <strong>{row.title || '—'}</strong>
+              <ul className="suprep__list">
+                {dayRows.map((row) => {
+                  const open = expandedId === row.id;
+                  return (
+                    <li key={row.id} className="suprep__card">
+                      <button
+                        type="button"
+                        className="suprep__head"
+                        aria-expanded={open}
+                        onClick={() =>
+                          setExpandedId((current) => (current === row.id ? null : row.id))
+                        }
+                      >
                         <span
-                          className={`suprep__status suprep__status--${row.statusClass}`}
+                          className={`suprep__avatar suprep__avatar--${row.color}`}
+                          aria-hidden="true"
                         >
-                          {String(row.status ?? '').replace('_', ' ') || '—'}
+                          {initials(row.name)}
                         </span>
-                      </p>
+                        <span className="suprep__text">
+                          <strong>{row.name}</strong>
+                          <small>
+                            {row.code}
+                            {row.machine ? ` · ${row.machine}` : ''}
+                          </small>
+                        </span>
+                        <span className="suprep__view">
+                          <span className="suprep__eye" aria-hidden="true">
+                            <EyeIcon size={18} />
+                          </span>
+                          <ChevronDownIcon
+                            size={18}
+                            className="suprep__chevron"
+                            aria-hidden="true"
+                          />
+                          <span className="sr-only">
+                            {open ? t('supRepCollapse') : t('supRepExpand')}
+                          </span>
+                        </span>
+                      </button>
 
-                      {/* Metric chips — target, successful, rejected,
-                          reusable (the same grid the old screen used). */}
-                      <div className="suprep__metrics">
-                        <div className="suprep__metric suprep__metric--blue">
-                          <TargetIcon size={18} aria-hidden="true" />
-                          <strong>{row.target ?? '—'}</strong>
-                          <small>{t('supRepTarget')}</small>
-                        </div>
-                        <div className="suprep__metric suprep__metric--green">
-                          <CheckCircleIcon size={18} aria-hidden="true" />
-                          <strong>{row.successful}</strong>
-                          <small>{t('supRepSuccess')}</small>
-                        </div>
-                        <div className="suprep__metric suprep__metric--coral">
-                          <XIcon size={18} aria-hidden="true" />
-                          <strong>{row.rejected}</strong>
-                          <small>{t('supRepRejected')}</small>
-                        </div>
-                        <div className="suprep__metric suprep__metric--amber">
-                          <RefreshIcon size={18} aria-hidden="true" />
-                          <strong>{row.reusable}</strong>
-                          <small>{t('supRepReusable')}</small>
-                        </div>
-                      </div>
+                      {open && (
+                        <div className="suprep__detail">
+                          <p className="suprep__job">
+                            <strong>{row.title || '—'}</strong>
+                            {row.status && (
+                              <span
+                                className={`suprep__status suprep__status--${row.statusClass}`}
+                              >
+                                {String(row.status).replace(/_/g, ' ')}
+                              </span>
+                            )}
+                          </p>
 
-                      {/* Product type, the labourer's notes and the
-                          attachment link — only when the data has them. */}
-                      {row.productType && (
-                        <p className="suprep__meta">
-                          <PackageIcon size={14} aria-hidden="true" />
-                          <span>{row.productType}</span>
-                        </p>
+                          <div className="suprep__metrics">
+                            <div className="suprep__metric suprep__metric--blue">
+                              <TargetIcon size={18} aria-hidden="true" />
+                              <strong>{row.target ?? '—'}</strong>
+                              <small>{t('supRepTarget')}</small>
+                            </div>
+                            <div className="suprep__metric suprep__metric--green">
+                              <CheckCircleIcon size={18} aria-hidden="true" />
+                              <strong>{row.successful}</strong>
+                              <small>{t('supRepSuccess')}</small>
+                            </div>
+                            <div className="suprep__metric suprep__metric--coral">
+                              <XIcon size={18} aria-hidden="true" />
+                              <strong>{row.rejected}</strong>
+                              <small>{t('supRepRejected')}</small>
+                            </div>
+                            <div className="suprep__metric suprep__metric--amber">
+                              <RefreshIcon size={18} aria-hidden="true" />
+                              <strong>{row.reusable}</strong>
+                              <small>{t('supRepReusable')}</small>
+                            </div>
+                          </div>
+
+                          {row.productType && (
+                            <p className="suprep__meta">
+                              <PackageIcon size={14} aria-hidden="true" />
+                              <span>{row.productType}</span>
+                            </p>
+                          )}
+                          {row.notes && (
+                            <p className="suprep__meta suprep__meta--notes">{row.notes}</p>
+                          )}
+                          {row.attachmentUrl && (
+                            <a
+                              className="suprep__attach"
+                              href={row.attachmentUrl}
+                              target="_blank"
+                              rel="noreferrer"
+                            >
+                              {t('supRepAttachment')}
+                            </a>
+                          )}
+                        </div>
                       )}
-                      {row.notes && (
-                        <p className="suprep__meta suprep__meta--notes">{row.notes}</p>
-                      )}
-                      {row.attachmentUrl && (
-                        <a
-                          className="suprep__attach"
-                          href={row.attachmentUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
-                          {t('supRepAttachment')}
-                        </a>
-                      )}
-                    </div>
-                  )}
-                </li>
-              ))}
-            </ul>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
           ) : (
             <p className="suprep__empty">{t('supRepNoData')}</p>
           ))}
       </main>
 
-      {/* Bottom tab navigation — Reports is active; Home returns to the
-          dashboard, Alerts opens the alerts screen. */}
       <SupervisorBottomNav active="reports" onHome={onBack} onAlerts={onOpenAlerts} />
     </div>
   );

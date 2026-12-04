@@ -12,11 +12,13 @@
  *                   filter EVERYTHING below them (the three demo alerts and
  *                   the live defect reports); date headings with no
  *                   matching card are hidden
- *   6. demo alerts  exactly three static alerts in this order: Raw Material
- *                   Defect, Output Defect, Machine Defect (bundled image +
- *                   voice note, tap the image for a full-screen preview)
+ *   6. demo alerts  "Reported issues" — exactly three static alerts in this
+ *                   order: Raw Material Defect, Output Defect, Machine
+ *                   Defect. Each card: avatar + name/ID/machine, then a tag
+ *                   row (type badge + machine chip), the bundled image (tap
+ *                   for a full-screen preview) and the voice note
  *   7. defect feed  the SHARED defectReports collection, date-wise, newest
- *                   first, with Acknowledge / Resolve actions
+ *                   first, with Acknowledge / Resolve actions (same tag row)
  *   8. bottom nav   the shared SupervisorBottomNav — Alerts is active,
  *                   Home returns to the dashboard, Reports opens the
  *                   reports screen
@@ -29,8 +31,8 @@
  * DEMO MODE: the supervisor API call (fetchEmergencyAlerts,
  * utils/supervisorApi.js) is replaced by a local demo feed — the sample
  * response of GET /supervisor/emergency-alerts (2026-12-03). No network
- * request is made. To
- * restore live data, swap the marked "LIVE API" lines back.
+ * request is made. To restore live data, swap the marked "LIVE API" lines
+ * back.
  *
  * Props:
  *  - onBack()         return to the Supervisor dashboard
@@ -56,9 +58,8 @@ import {
 } from '../data/db.js';
 import { mediaUrl } from '../data/workUploads.js';
 import { useStorageSync } from '../hooks/useStorageSync.js';
-// Demo media bundled from the project's assets folder (the same import
-// pattern the Labour Updates screen uses for its demo row) — Vite
-// fingerprints and serves both files.
+// Demo media bundled from the project's assets folder — Vite fingerprints
+// and serves both files.
 import demoImageUrl from '../assets/allotment-machine.png';
 import demoAudioUrl from '../assets/demo-voice-note.mp3';
 import {
@@ -73,15 +74,11 @@ import {
   XIcon,
 } from '../components/icons.jsx';
 
-// Avatar accent colors, cycled across the cards (the same soft palette the
-// dashboard's action cards use).
+// Avatar accent colors, cycled across the cards.
 const AVATAR_COLORS = ['blue', 'green', 'amber', 'purple', 'coral'];
 
 /* ### demo-data */
-// Sample response of GET /supervisor/emergency-alerts (2026-12-03) — the
-// same record shape the live endpoint sends (emergency_type, status,
-// coordinates, labour identity, current assignment). Two alerts: one active
-// accident with coordinates + assignment, one acknowledged medical without.
+// Sample response of GET /supervisor/emergency-alerts (2026-12-03).
 const DEMO_SOS_RESPONSE = {
   data: [
     {
@@ -129,16 +126,16 @@ function fetchDemoEmergencyAlerts() {
 
 /* ### endsection */
 
-// The report types → their filter chip ids.
+// The report types → their filter chip ids (also the type badge's CSS
+// modifier: .supal__type--machine-defect etc.).
 const TYPE_MACHINE = 'machine-defect';
 const TYPE_MATERIAL = 'input-errors';
 const TYPE_OUTPUT = 'output-errors';
 
 /**
  * DEMO ALERTS — exactly three static alerts, in this order: Raw Material
- * Defect, Output Defect, Machine Defect. All share the same bundled image +
- * voice note from the project's assets folder. Purely presentational:
- * no API, no DB — but the filter chips DO apply to them.
+ * Defect, Output Defect, Machine Defect. Purely presentational (no API, no
+ * DB) — but the filter chips DO apply to them.
  */
 const DEMO_ALERTS = [
   {
@@ -174,8 +171,7 @@ const DEMO_ALERTS = [
 ];
 
 /* ### helpers */
-// '2026-11-09' → 'Mon, Nov 9' — a date group's heading (the same helper the
-// Labour Updates feed uses for its date headings).
+// '2026-11-09' → 'Mon, Nov 9' — a date group's heading.
 function formatDateHeading(dateKey) {
   const date = new Date(`${dateKey}T00:00:00`);
   if (Number.isNaN(date.getTime())) return dateKey;
@@ -186,8 +182,7 @@ function formatDateHeading(dateKey) {
   });
 }
 
-// Two-letter initials for a labourer's avatar circle (same helper as the
-// other supervisor screens).
+// Two-letter initials for a labourer's avatar circle.
 function initials(name) {
   return String(name ?? '')
     .split(' ')
@@ -198,19 +193,17 @@ function initials(name) {
 }
 
 /**
- * The SHARED defectReports collection (data/db.js) grouped date-wise,
- * newest date first; within a date, newest reports first
- * (getDefectReports() is already newest-first). Every real submission is
- * shown — labourers who filed but are not on any roster get their own
- * card. Returns date groups:
- *   [{ dateKey, rows: [{ id, name, labourId, type, at, voiceNote,
- *                       attachment, status, color, report }] }]
- * Defensive like the Labour Updates feed's buildRows(): one malformed
- * record is skipped, never fatal (a throw here happens during render).
+ * The SHARED defectReports collection grouped date-wise, newest first.
+ * Defensive: one malformed record is skipped, never fatal.
  */
 function buildRows() {
-  const reports = getDefectReports();
-  const list = Array.isArray(reports) ? reports : [];
+  let reports;
+  try {
+    reports = getDefectReports();
+  } catch {
+    reports = [];
+  }
+  const list = Array.isArray(reports) ? reports.filter(Boolean) : [];
   return groupDefectReportsByDate(list).map((group) => ({
     dateKey: group.dateKey,
     rows: group.rows.map((report, index) => ({
@@ -219,9 +212,6 @@ function buildRows() {
       name: report.labourName || report.labourId || '',
       type: report.type ?? '',
       at: report.time ?? '',
-      // mediaUrl() prefixes server-saved '/api/work-uploads/…' paths with
-      // the app's base (data URLs pass through unchanged) — the inline
-      // <audio controls> needs that to load the saved voice note.
       voiceNote: mediaUrl(report.voiceNote ?? null),
       attachment: report.attachment ?? null,
       status: report.status ?? 'new',
@@ -236,14 +226,11 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
   /* ### state */
   const { t } = useI18n();
 
-  // The feed with each report joined on — LIVE via the sync bridge: a
-  // defect report submitted in the labour's browser re-merges the groups
-  // here without a refresh (no manual reload).
+  // The defect feed — LIVE via the sync bridge.
   const [groups, setGroups] = useState(buildRows);
   useStorageSync(() => setGroups(buildRows()), DB_KEY);
 
-  // The active filter chip: 'all' or one of the report types. Applies to the
-  // demo alerts AND the live defect reports.
+  // The active filter chip: 'all' or one of the report types.
   const [filter, setFilter] = useState('all');
 
   // Transient toast after a status change.
@@ -253,23 +240,12 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
   const [preview, setPreview] = useState(null);
 
   /* ### sos-feed */
-  // The labourers' EMERGENCY (SOS) alerts — fetched from the supervisor API
-  // (GET /supervisor/emergency-alerts) when the screen opens and on retry.
   //   { status: 'loading' | 'ready' | 'error', groups: [<date groups>] }
-  // 'error' covers network failures, 5xx responses and a missing/expired
-  // session — ANY failure surfaces here, never a silent blank.
   const [sosFeed, setSosFeed] = useState({ status: 'loading', groups: [] });
-
-  // Bumped by the SOS section's retry button so the fetch effect re-runs.
   const [sosReloadToken, setSosReloadToken] = useState(0);
-
-  // Guards against a slow earlier response overwriting a newer one: only
-  // the latest request may apply its result.
   const sosRequestRef = useRef(0);
 
-  // Session-local status changes (the supervisor API exposes only the read
-  // endpoint so far): alert id → 'acknowledged' | 'resolved'. Applied over
-  // the fetched rows so a card re-renders with its new badge immediately.
+  // Session-local SOS status changes: alert id → 'acknowledged' | 'resolved'.
   const [sosOverrides, setSosOverrides] = useState({});
 
   useEffect(() => {
@@ -277,32 +253,32 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
     sosRequestRef.current = requestId;
 
     // LIVE API: fetchEmergencyAlerts()
-    // DEMO MODE — local stand-in for fetchEmergencyAlerts(): resolves with
-    // the demo records after a short pause. No network request is made. To
-    // restore live data, comment this line and uncomment the LIVE API line
-    // above.
     fetchDemoEmergencyAlerts()
       .then((records) => {
-        if (sosRequestRef.current !== requestId) return; // a newer request exists
+        if (sosRequestRef.current !== requestId) return;
         const rows = (Array.isArray(records) ? records : [])
           .map(toRow)
-          .filter(Boolean); // one malformed record skipped, never fatal
+          .filter(Boolean);
         setSosFeed({ status: 'ready', groups: groupRows(rows) });
       })
       .catch((error) => {
-        if (sosRequestRef.current !== requestId) return; // a newer request exists
-        // ANY failure must surface as the error state — a swallowed rejection
-        // would leave the SOS section stuck on its spinner forever.
+        if (sosRequestRef.current !== requestId) return;
         console.error('[suab] SOS alerts fetch failed:', error);
         setSosFeed({ status: 'error', groups: [] });
       });
   }, [sosReloadToken]);
 
+  // Close the image preview with the Escape key.
+  useEffect(() => {
+    if (!preview) return undefined;
+    const onKey = (event) => {
+      if (event.key === 'Escape') setPreview(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [preview]);
+
   /* ### actions */
-  // Acknowledge or resolve a report. The change persists in the SHARED
-  // defectReports collection (data/db.js) and re-merges the groups, so the
-  // card re-renders with the new status badge, the action button
-  // disappears and the nav's badge count stays in sync.
   function act(row, status) {
     setDefectReportStatus(row.id, status);
     setGroups(buildRows());
@@ -313,11 +289,6 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
     );
   }
 
-  // Acknowledge or resolve an SOS emergency. The supervisor API exposes
-  // only the read endpoint so far, so the change is kept session-local
-  // (sosOverrides): the card re-renders with the new status badge, the
-  // action disappears and the toast confirms it — the same behaviour as the
-  // dedicated SOS screen.
   function actSos(row, status) {
     setSosOverrides((current) => ({ ...current, [row.id]: status }));
     setToast(
@@ -327,20 +298,15 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
     );
   }
 
-  // Retry the failed SOS fetch: back to loading, then the effect re-runs.
   function retrySos() {
     setSosFeed({ status: 'loading', groups: [] });
     setSosReloadToken((token) => token + 1);
   }
 
   /* ### render */
-  // The SOS card's effective status: the session-local override over the
-  // status the API sent.
   const effectiveSosStatus = (row) => sosOverrides[row.id] ?? row.status;
 
-  // SOS groups still on screen: an alert the supervisor resolved is removed
-  // from the list for this session only (sosOverrides is session-local, so it
-  // comes back on refresh). Date groups left with no cards are dropped.
+  // Resolved SOS alerts drop off for this session; empty date groups too.
   const visibleSosGroups = sosFeed.groups
     .map((group) => ({
       ...group,
@@ -364,6 +330,14 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
       <AlertTriangleIcon size={12} aria-hidden="true" />
     );
 
+  // The type badge — its own element so it sits in the card's tag row.
+  const typeBadge = (type) => (
+    <span className={`supal__type supal__type--${type || 'output-errors'}`}>
+      {typeIcon(type)}
+      {typeLabel(type)}
+    </span>
+  );
+
   // Chip order matches the demo cards: Raw Material, Output, Machine.
   const filters = [
     { id: 'all', label: t('supAlertFilterAll') },
@@ -372,14 +346,10 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
     { id: TYPE_MACHINE, label: t('supAlertTypeMachine') },
   ];
 
-  // The filter applied to everything under the chips.
   const matchesFilter = (type) => filter === 'all' || type === filter;
 
-  // Demo alerts that match the chosen chip (order is kept).
   const visibleDemoAlerts = DEMO_ALERTS.filter((alert) => matchesFilter(alert.type));
 
-  // Defect-report date groups that match the chosen chip. Groups left with
-  // no cards are dropped, so no orphan date headings are shown.
   const visibleGroups = groups
     .map((group) => ({
       ...group,
@@ -387,11 +357,7 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
     }))
     .filter((group) => group.rows.length > 0);
 
-  // Live badge count for the nav's Alerts tab — every not-yet-resolved
-  // defect report plus every not-yet-resolved SOS emergency (when the SOS
-  // feed is ready), so it follows acknowledge/resolve immediately (and
-  // grows the moment a labour files a report or raises an SOS). Not
-  // affected by the filter chips.
+  // Nav badge — unresolved defect reports + unresolved SOS alerts.
   const defectUnresolvedCount = groups.reduce(
     (count, group) =>
       count + group.rows.filter((row) => row.status !== 'resolved').length,
@@ -431,15 +397,12 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
       <p className="screen__subtitle">{t('supAlertSub')}</p>
 
       <main className="supal__body">
-        {/* 1. SOS emergencies — the labourers' emergency alerts from the
-            supervisor API. Rendered first: an SOS outranks everything else.
-            Loading / error / empty all render visibly — never a blank. */}
+        {/* 1. SOS emergencies — rendered first. */}
         <section className="supal__sos-section">
           <h2 className="supal__section-heading supal__section-heading--sos">
             {t('supAlertSosHeading')}
           </h2>
 
-          {/* Loading — the shared spinner + a quiet message. */}
           {sosFeed.status === 'loading' && (
             <div className="supal__state" role="status">
               <span className="loc-spinner" aria-hidden="true" />
@@ -447,7 +410,6 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
             </div>
           )}
 
-          {/* Error — message + retry (the fetch effect re-runs on click). */}
           {sosFeed.status === 'error' && (
             <div className="supal__state">
               <p className="supal__state-text">{t('supAlertSosError')}</p>
@@ -457,7 +419,6 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
             </div>
           )}
 
-          {/* Ready — the date-wise groups, or a quiet empty line. */}
           {sosFeed.status === 'ready' &&
             (visibleSosGroups.length === 0 ? (
               <p className="supal__empty">{t('supAlertSosEmpty')}</p>
@@ -482,8 +443,7 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
             ))}
         </section>
 
-        {/* 2. Filter chips — All / Raw Material / Output / Machine. They
-            filter the demo alerts and the live defect reports below. */}
+        {/* 2. Filter chips — All / Raw Material / Output / Machine. */}
         <div className="supal__filters" role="group" aria-label={t('supAlertTitle')}>
           {filters.map((chip) => (
             <button
@@ -501,18 +461,14 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
           ))}
         </div>
 
-        {/* 3. DEMO ALERTS — Raw Material Defect, Output Defect, Machine
-            Defect (in that order), each showing the alert type, the labour
-            name, the machine number, one bundled image (tap to open the
-            full-screen preview) and one bundled voice note (native
-            player). Only the ones matching the chosen chip are shown. */}
+        {/* 3. Reported issues (demo alerts). */}
         {visibleDemoAlerts.length > 0 && (
           <section className="supal__demo" aria-label={t('supAlertDemoHeading')}>
             <h2 className="supal__section-heading">{t('supAlertDemoHeading')}</h2>
 
             {visibleDemoAlerts.map((alert) => (
               <article key={alert.id} className="supal__card supal__card--demo">
-                {/* Head — initials avatar + labour name/ID + the type badge. */}
+                {/* Head — avatar + name, ID and machine number. */}
                 <div className="supal__head">
                   <span
                     className={`supal__avatar supal__avatar--${alert.color}`}
@@ -526,22 +482,18 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
                       {alert.labourId} · {t('allotMachineNo')} {alert.machineNo}
                     </small>
                   </span>
-                  <span className={`supal__type supal__type--${alert.type}`}>
-                    {typeIcon(alert.type)}
-                    {typeLabel(alert.type)}
-                  </span>
                 </div>
 
-                {/* Machine number chip — the same chip language the SOS card
-                    uses for its machine number. */}
-                <div className="supal__media">
-                  <span className="supal__thumb supal__thumb--photo">
+                {/* Tag row — type badge + machine chip. */}
+                <div className="supal__tags">
+                  {typeBadge(alert.type)}
+                  <span className="supal__thumb supal__thumb--photo supal__tag">
                     <WrenchIcon size={13} aria-hidden="true" />
                     {t('allotMachineNo')} {alert.machineNo}
                   </span>
                 </div>
 
-                {/* Demo image — tap to open the full-screen preview. */}
+                {/* Image — tap to open the full-screen preview. */}
                 <button
                   type="button"
                   className="supal__img-btn"
@@ -556,7 +508,7 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
                   />
                 </button>
 
-                {/* Demo voice note — the native player, full card width. */}
+                {/* Voice note — native player, full card width. */}
                 <div className="supal__demo-audio">
                   <span className="supal__audio-label">
                     <MicIcon size={14} aria-hidden="true" />
@@ -575,8 +527,7 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
           </section>
         )}
 
-        {/* 4. Defect reports — the labourers' breakdown/defect filings from
-            the shared collection, filtered by the chosen chip. */}
+        {/* 4. Defect reports — live, filtered by the chosen chip. */}
         {visibleGroups.length > 0 && (
           <>
             <h2 className="supal__section-heading">
@@ -605,29 +556,22 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
                             {row.at ? ` · ${row.at}` : ''}
                           </small>
                         </span>
-                        <span className={`supal__type supal__type--${row.type}`}>
-                          {typeIcon(row.type)}
-                          {typeLabel(row.type)}
-                        </span>
                       </div>
 
-                      {row.attachment ? (
-                        /* Attachment metadata chip — the picked file is NOT
-                           uploaded (images-only upload comes later), so this
-                           stays a placeholder, not a preview. */
-                        <div className="supal__media">
-                          <span className="supal__thumb supal__thumb--photo">
+                      {/* Tag row — type badge + attachment chip (the picked
+                          file is not uploaded yet, so it stays a label). */}
+                      <div className="supal__tags">
+                        {typeBadge(row.type)}
+                        {row.attachment ? (
+                          <span className="supal__thumb supal__thumb--photo supal__tag">
                             <CameraIcon size={13} aria-hidden="true" />
                             {row.attachment.name || t('supAlertPhoto')}
                           </span>
-                        </div>
-                      ) : null}
+                        ) : null}
+                      </div>
 
                       <div className="supal__meta">
                         {row.voiceNote ? (
-                          /* Inline audio player — the REAL voice note, saved
-                             by the sync server into data/work-uploads/ and
-                             served back at /api/work-uploads/<file>. */
                           <audio
                             className="supal__audio-player"
                             controls
@@ -635,7 +579,6 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
                             src={row.voiceNote}
                           />
                         ) : (
-                          /* Muted "no voice note" state. */
                           <span className="supal__audio supal__audio--none">
                             <MicIcon size={13} aria-hidden="true" />
                             <span>{t('supAlertNoAudio')}</span>
@@ -690,15 +633,12 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
           </>
         )}
 
-        {/* Empty state — nothing matches the chosen chip (or no real
-            submissions and no demo alerts to show). */}
+        {/* Empty state — nothing matches the chosen chip. */}
         {visibleDemoAlerts.length === 0 && visibleGroups.length === 0 && (
           <p className="supal__empty">{t('supAlertEmpty')}</p>
         )}
       </main>
 
-      {/* Bottom tab navigation — Alerts is active with a live badge count;
-          Home returns to the dashboard, Reports opens the reports screen. */}
       <SupervisorBottomNav
         active="alerts"
         onHome={onBack}
@@ -708,8 +648,7 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
 
       <Toast message={toast} onClose={() => setToast(null)} />
 
-      {/* Full-screen image preview — the demo alert's bundled image,
-          enlarged. A tap on the backdrop or the close button dismisses it. */}
+      {/* Full-screen image preview — backdrop, close button or Escape. */}
       {preview && (
         <div
           className="supal__lightbox"

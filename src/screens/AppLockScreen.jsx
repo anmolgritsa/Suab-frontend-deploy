@@ -287,7 +287,7 @@ export default function AppLockScreen({ onUnlocked, onForgot }) {
             {patternError && !locked && (
               <p className="field__error pin__error">{t('lockPatternWrong')}</p>
             )}
-            <p className="lock__hint">{t('lockPatternHint')}</p>
+            {/* <p className="lock__hint">{t('lockPatternHint')}</p> */}
           </div>
         )}
 

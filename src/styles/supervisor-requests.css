@@ -1,23 +1,96 @@
 /* ==========================================================================
-   Supervisor — Requests screen (.supr__*)
+   Supervisor — Reports screen (.suprep__*)
    --------------------------------------------------------------------------
-   Opened from the dashboard's "Requests" card. Reuses the labour homepage's
-   shell (.home, .home__topbar, .home__back) and the app's card language
-   (white cards, soft shadows, standard control height); everything below is
-   scoped to .supr__* so no shared rule is touched.
+   Opened from the dashboard's bottom-nav "Reports" tab. Reuses the labour
+   homepage's shell (.home, .home__topbar, .home__back) and the app's card
+   language (white cards, soft shadows); everything below is scoped to
+   .suprep__* so no shared rule is touched.
    ========================================================================== */
-.supr__body {
+.suprep__body {
   width: 100%;
   max-width: 380px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
   margin-top: 14px;
   padding-bottom: 32px;
 }
 
-/* ---- inbox: one compact card per request ---- */
-.supr__list {
+/* ---- date field: calendar icon + DD-MM-YYYY + chevron, with the native
+   date input stretched invisibly over the whole field ---- */
+.suprep__date {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 56px;
+  padding: 0 18px;
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  color: var(--blue);
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+}
+
+.suprep__date:focus-within {
+  border-color: var(--blue);
+}
+
+.suprep__date-value {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.2px;
+  color: var(--text);
+}
+
+.suprep__date-chevron {
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.suprep__date input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  opacity: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+/* Let the whole field act as the picker trigger in WebKit/Blink. */
+.suprep__date input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* ---- count label + list ---- */
+.suprep__section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.suprep__count {
+  margin: 0;
+  padding-left: 2px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+
+.suprep__list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -26,29 +99,38 @@
   gap: 10px;
 }
 
-.supr__card {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
-  border-radius: var(--radius-input);
+.suprep__card {
+  border-radius: 16px;
   background: var(--card);
   border: 1.5px solid var(--border);
   box-shadow: var(--shadow-card);
+  overflow: hidden;
 }
 
-/* ---- card head: avatar + name/ID/time + type badge ---- */
-.supr__head {
+/* The card's tappable head — avatar, name/ID, eye badge and chevron. */
+.suprep__head {
+  width: 100%;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  padding: 12px 14px;
+  border: none;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
 
-/* Initials avatar — colored circle, the same soft palette the dashboard's
-   action cards use. */
-.supr__avatar {
-  width: 38px;
-  height: 38px;
+.suprep__head:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+  border-radius: 16px;
+}
+
+/* Initials avatar. */
+.suprep__avatar {
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   border-radius: 50%;
   display: inline-flex;
@@ -58,269 +140,246 @@
   font-weight: 800;
 }
 
-.supr__avatar--blue {
+.suprep__avatar--blue {
   background: var(--blue-soft);
   color: var(--blue);
 }
 
-.supr__avatar--green {
+.suprep__avatar--green {
   background: #e2f6e9;
   color: #1d7a46;
 }
 
-.supr__avatar--amber {
+.suprep__avatar--amber {
   background: #fdeedd;
   color: #8a5a10;
 }
 
-.supr__avatar--purple {
+.suprep__avatar--purple {
   background: #f1ecfe;
   color: #6a4fd8;
 }
 
-.supr__avatar--coral {
+.suprep__avatar--coral {
   background: var(--coral-soft);
   color: #c23a55;
 }
 
-/* Name + ID/time column. */
-.supr__who {
+/* Name + ID column. */
+.suprep__text {
   display: flex;
   flex-direction: column;
   min-width: 0;
   flex: 1;
 }
 
-.supr__who strong {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.supr__who small {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text-soft);
-}
-
-/* ---- type badges — blue for Half Day, purple for Overtime ---- */
-.supr__type {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 11px;
+.suprep__text strong {
+  font-size: 15px;
   font-weight: 800;
-  letter-spacing: 0.3px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-
-.supr__type--halfDay {
-  background: var(--blue-soft);
-  color: var(--blue);
-}
-
-.supr__type--overtime {
-  background: #f1ecfe;
-  color: #6a4fd8;
-}
-
-/* ---- reason text ---- */
-.supr__reason {
-  margin: 0;
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 1.45;
   color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.supr__reason--none {
+.suprep__text small {
+  font-size: 12px;
+  font-weight: 600;
   color: var(--text-soft);
-  font-style: italic;
 }
 
-/* ---- meta row: voice note + hours + status badge ---- */
-.supr__meta {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-/* Voice-note player — a round play/stop button + a demo waveform. */
-.supr__audio {
+/* Eye badge + chevron. */
+.suprep__view {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
   flex-shrink: 0;
 }
 
-.supr__audio-btn {
-  width: 26px;
-  height: 26px;
-  border: 1.5px solid var(--border);
+.suprep__eye {
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: var(--card);
-  color: var(--blue);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  transition: background 0.12s ease;
-}
-
-.supr__audio-btn:hover {
-  background: var(--blue-soft);
-}
-
-/* Muted "no voice note" state. */
-.supr__audio--none {
-  gap: 5px;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--text-soft);
-}
-
-/* Demo waveform — five bars that dance while "playing". */
-.supr__wave {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  height: 16px;
-}
-
-.supr__wave i {
-  width: 3px;
-  border-radius: 2px;
-  background: var(--border);
-}
-
-.supr__wave i:nth-child(1) { height: 6px; }
-.supr__wave i:nth-child(2) { height: 12px; }
-.supr__wave i:nth-child(3) { height: 16px; }
-.supr__wave i:nth-child(4) { height: 9px; }
-.supr__wave i:nth-child(5) { height: 13px; }
-
-.supr__wave--on i {
-  background: var(--blue);
-  animation: supr-wave 0.9s ease-in-out infinite;
-}
-
-.supr__wave--on i:nth-child(2) { animation-delay: 0.15s; }
-.supr__wave--on i:nth-child(3) { animation-delay: 0.3s; }
-.supr__wave--on i:nth-child(4) { animation-delay: 0.45s; }
-.supr__wave--on i:nth-child(5) { animation-delay: 0.6s; }
-
-@keyframes supr-wave {
-  0%, 100% { transform: scaleY(0.5); }
-  50% { transform: scaleY(1.15); }
-}
-
-/* Requested overtime hours — a small chip with a timer icon. */
-.supr__hours {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
   background: var(--blue-soft);
   color: var(--blue);
-  font-size: 11px;
-  font-weight: 800;
-  white-space: nowrap;
-  flex-shrink: 0;
 }
 
-/* Status badges — amber pending, green approved, coral rejected. */
-.supr__status {
-  display: inline-flex;
+.suprep__chevron {
+  color: var(--text-soft);
+  transition: transform 0.15s ease;
+}
+
+.suprep__head[aria-expanded='true'] .suprep__chevron {
+  transform: rotate(180deg);
+}
+
+/* ---- expanded detail ---- */
+.suprep__detail {
+  padding: 0 14px 14px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+.suprep__metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.suprep__metric {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.3px;
-  white-space: nowrap;
-  flex-shrink: 0;
-  margin-left: auto;
+  gap: 2px;
+  padding: 12px 8px;
+  border-radius: 12px;
+  text-align: center;
 }
 
-.supr__status--pending {
+.suprep__metric strong {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.suprep__metric small {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.suprep__metric--blue {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.suprep__metric--green {
+  background: #e2f6e9;
+  color: #1d7a46;
+}
+
+.suprep__metric--coral {
+  background: var(--coral-soft);
+  color: #c23a55;
+}
+
+.suprep__metric--amber {
   background: #fdeedd;
   color: #8a5a10;
 }
 
-.supr__status--approved {
-  background: #e2f6e9;
-  color: #1d7a46;
-}
-
-.supr__status--rejected {
-  background: var(--coral-soft);
-  color: #c23a55;
-}
-
-/* ---- decision buttons — green approve / coral reject ---- */
-.supr__actions {
-  display: flex;
-  gap: 8px;
-  padding-top: 2px;
-}
-
-.supr__act {
-  flex: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 9px 10px;
-  border-radius: var(--radius-input);
-  border: 1.5px solid transparent;
-  font-size: 12.5px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.12s ease, transform 0.12s ease;
-}
-
-.supr__act:hover {
-  transform: translateY(-1px);
-}
-
-.supr__act--approve {
-  background: #e2f6e9;
-  color: #1d7a46;
-  border-color: #bfe6cf;
-}
-
-.supr__act--approve:hover {
-  background: #d3f0e0;
-}
-
-.supr__act--reject {
-  background: var(--coral-soft);
-  color: #c23a55;
-  border-color: #f6c9d2;
-}
-
-.supr__act--reject:hover {
-  background: #f9d8e0;
-}
-
-/* ---- empty inbox ---- */
-.supr__empty {
+/* No work recorded for the selected day. */
+.suprep__empty {
   margin: 0;
-  padding: 18px 14px;
-  border-radius: var(--radius-input);
-  border: 1.5px dashed var(--border);
-  background: var(--card);
+  padding: 12px;
+  border-radius: 12px;
+  background: #fdeedd;
+  color: #8a5a10;
+  font-size: 12.5px;
+  font-weight: 700;
   text-align: center;
-  font-size: 13px;
+}
+
+/* Visually hidden but available to screen readers. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---- loading / error states ---- */
+.suprep__state {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 0 8px;
+  text-align: center;
+}
+
+.suprep__state .loc-spinner {
+  --att: var(--blue);
+  --att-soft: var(--blue-soft);
+  margin-top: 0;
+}
+
+.suprep__state-text {
+  font-size: 14px;
+  color: var(--text-soft);
+  line-height: 1.45;
+  max-width: 280px;
+}
+
+/* ---- detail extras: assignment title + status chip, product type,
+   notes and attachment link ---- */
+.suprep__job {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+
+.suprep__job strong {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.suprep__status {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.suprep__status--blue {
+  background: var(--blue-soft);
+  color: var(--blue);
+}
+
+.suprep__status--amber {
+  background: #fdeedd;
+  color: #8a5a10;
+}
+
+.suprep__status--green {
+  background: #e2f6e9;
+  color: #1d7a46;
+}
+
+.suprep__meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-soft);
+}
+
+.suprep__meta--notes {
+  font-style: italic;
+  color: var(--text);
+}
+
+.suprep__attach {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--blue);
+  text-decoration: none;
 }

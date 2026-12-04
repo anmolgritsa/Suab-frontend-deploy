@@ -2,7 +2,7 @@
  * ProductSubmissionScreen.jsx — the product-count screen the worker lands
  * on when the shift ends.
  *
- * Updated: 2026-11-20
+ * Updated: 2026-12-04 (redesign: new count card + "Shift Submitted" summary)
  *
  * DEMO MODE: the Work Submission API call (submitWork from
  * utils/workSubmissionApi.js) is commented out below and replaced by a demo
@@ -10,18 +10,22 @@
  * the demo block, restore the submitWork / getTodayApiAssignment imports and
  * swap the call in submitCounts (all marked "LIVE API" below).
  *
- * Layout, top to bottom:
+ * Form layout, top to bottom:
  *   1. header      SUAB logo + language dropdown
- *   2. title       "Product Submission" + shift-complete subtitle
- *   3. assigned    chip showing the machine's shift target (from the
- *                  machine allotment saved earlier)
- *   4. form        one summary-style card (the same card pattern as the
- *                  shift-completed table: soft-blue header strip, hairline
- *                  row dividers, footer strip) holding the three count
- *                  rows — Successful / Rejected / Reusable — each with
- *                  − / + steppers, a numeric field and a mic button that
- *                  fills the count from spoken words
- *   5. actions     Confirm (submit) and "End Shift & Submit" (early end)
+ *   2. back        "Back" pill (the shift is still running until submit)
+ *   3. title       "Product Submission"
+ *   4. meta row    machine chip + "Shift complete. Enter today's count."
+ *   5. count card  Successful / Rejected / Reusable rows (− / + steppers,
+ *                  numeric field, mic) and the assigned quantity footer
+ *   6. voice line  hint / listening / notice
+ *   7. actions     "Confirm & Submit" (pinned to the bottom) and a quiet
+ *                  "End Shift & Submit" link (early end)
+ *
+ * Confirmation ("Shift Submitted"):
+ *   check badge, "Good work, <first name>. Your count is saved.", a card
+ *   with three tinted count tiles and the Date / Shift started /
+ *   Shift ended / Total time rows, then "Return to Home" and
+ *   "Start Another Shift".
  *
  * Voice input: tapping a row's mic starts speech recognition in the UI
  * language and cycles through the demo's five locales (en-IN, hi-IN,
@@ -30,35 +34,24 @@
  * stays editable before submission.
  *
  * On a valid submission the counts are saved twice: to the device-local
- * suab.productSubmissions as { successful, rejected, reusable, quantity,
- * shiftStartTime, shiftEndTime, endedEarly? } (the shift-completed
- * confirmation reads it — the three counts presented as a small table
- * (.output__table* rules: header row, one row per product type, and the
- * shift date, start time and end time in separate footer rows)
- * with "Start New Shift" / "Logout"), AND to the SHARED DB document
- * (data/db.js addProductSubmission → collections.productSubmissions) so
- * the supervisor's Reports screen shows the submission live via the sync
- * bridge — the same path the Work Activities screen files updates through.
+ * suab.productSubmissions (the confirmation reads it) AND to the SHARED DB
+ * document (data/db.js addProductSubmission) so the supervisor's Reports
+ * screen shows the submission live via the sync bridge.
  *
- * Validation: every count is a non-negative number, at least one count is
+ * Validation: every count is a non-negative integer, at least one count is
  * non-zero, and the successful count may not exceed the assigned quantity.
  *
- * All visible text comes from t() (see i18n.jsx), so it follows the
- * language chosen in <LanguageDropdown /> in the top bar.
+ * All visible text comes from t() (see i18n.jsx).
  *
  * Props:
- *  - onStartNewShift()  clear the shift data and lock the app (unlocking
- *                       continues at the attendance screen)
+ *  - onStartNewShift()  clear the shift data and go home ("Return to Home")
  *  - onLogout()         end the session → login screen
- *  - onBack()           return to the homepage while the shift is still
- *                       running — the escape hatch before submitting (the
- *                       shift-completed summary keeps its own explicit
- *                       "Return to Home Page" action, which resets the
- *                       shift, so it gets no back chip)
+ *  - onBack()           return to the homepage while the shift is running
+ *  - onOpenScreen(id)   open another screen ("Start Another Shift")
  */
 
 import { useEffect, useRef, useState } from 'react';
-import PrimaryButton from '../components/PrimaryButton.jsx';
+// import PrimaryButton from '../components/PrimaryButton.jsx';
 import BrandLogo from '../components/BrandLogo.jsx';
 import LanguageDropdown from '../components/LanguageDropdown.jsx';
 import QuantityField from '../components/QuantityField.jsx';
@@ -68,7 +61,6 @@ import {
   CheckCircleIcon,
   ClockIcon,
   PackageIcon,
-  TargetIcon,
   XIcon,
 } from '../components/icons.jsx';
 import { useI18n, LANGUAGES } from '../i18n.jsx';
@@ -92,6 +84,56 @@ import { isSpeechSupported, startSpeechRecognition } from '../utils/speech.js';
 // (only the error codes are still imported — they are constants, no request)
 import { WORK_SUBMISSION_ERROR } from '../utils/workSubmissionApi.js';
 import { LOCALE_BY_LANG, SPEECH_LOCALES } from '../utils/voiceNumbers.js';
+
+/* ---- small local icons (so icons.jsx needs no change) ---- */
+function svgProps(size) {
+  return {
+    width: size,
+    height: size,
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2.2,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': true,
+  };
+}
+
+function CheckIcon({ size = 20 }) {
+  return (
+    <svg {...svgProps(size)}>
+      <path d="M20 6 9 17l-5-5" />
+    </svg>
+  );
+}
+
+function HomeIcon({ size = 20 }) {
+  return (
+    <svg {...svgProps(size)}>
+      <path d="M3 10.5 12 3l9 7.5" />
+      <path d="M5 9.5V21h14V9.5" />
+    </svg>
+  );
+}
+
+function PlusIcon({ size = 20 }) {
+  return (
+    <svg {...svgProps(size)}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+function HourglassIcon({ size = 14 }) {
+  return (
+    <svg {...svgProps(size)}>
+      <path d="M6 2h12M6 22h12" />
+      <path d="M7 2v4a5 5 0 0 0 2 4l3 2-3 2a5 5 0 0 0-2 4v4" />
+      <path d="M17 2v4a5 5 0 0 1-2 4l-3 2 3 2a5 5 0 0 1 2 4v4" />
+    </svg>
+  );
+}
 
 /* ###section-demo### */
 // Stand-in for submitWork({ assignment, successful, rejected, reusable }):
@@ -117,7 +159,23 @@ function nativeLabel(locale) {
   return match ? match.native : locale;
 }
 
-export default function ProductSubmissionScreen({ onStartNewShift, onBack, onOpenScreen }) {
+/** "7h 10m" from two ISO stamps, or an em dash when either is missing. */
+function formatTotalTime(startIso, endIso, hourUnit, minuteUnit) {
+  if (!startIso || !endIso) return '—';
+  const ms = new Date(endIso).getTime() - new Date(startIso).getTime();
+  if (!Number.isFinite(ms) || ms < 0) return '—';
+  const totalMinutes = Math.round(ms / 60000);
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  return `${hours}${hourUnit} ${minutes}${minuteUnit}`;
+}
+
+export default function ProductSubmissionScreen({
+  onStartNewShift,
+  onBack,
+  onOpenScreen,
+  onLogout,
+}) {
   const { t, lang } = useI18n();
 
   // The machine's shift quota (saved when the allotment was accepted) caps
@@ -130,6 +188,8 @@ export default function ProductSubmissionScreen({ onStartNewShift, onBack, onOpe
   const [error, setError] = useState('');
   // null until a valid submission, then the saved record
   const [completed, setCompleted] = useState(null);
+  // First name of the worker who submitted (for the confirmation subtitle)
+  const [workerName, setWorkerName] = useState('');
   // True while the submission is in flight — the submit buttons are
   // disabled so the counts can't be sent twice.
   const [submitting, setSubmitting] = useState(false);
@@ -288,9 +348,7 @@ export default function ProductSubmissionScreen({ onStartNewShift, onBack, onOpe
       clearShiftAlertsShown();
     }
     const shiftEndAt = new Date().toISOString();
-    // The device-local record (unchanged — the confirmation table reads it).
-    // shiftStartTime carries the shift's own start stamp so the completed-
-    // shift summary can show Date / Shift Started At / Shift Ended At.
+    // The device-local record (the confirmation reads it).
     const saved = saveProductSubmission({
       successful,
       rejected,
@@ -301,10 +359,7 @@ export default function ProductSubmissionScreen({ onStartNewShift, onBack, onOpe
       endedEarly: Boolean(endedEarly),
     });
     // The SHARED record (schema v4): the supervisor's Reports screen reads
-    // these live via the sync bridge — same path as work updates. The
-    // submission is attributed to the signed-in labourer (getCurrentLabour,
-    // the same pattern the Work Activities screen uses) and carries the
-    // machine + shift window so the report shows hours and machine number.
+    // these live via the sync bridge — same path as work updates.
     const labour = getCurrentLabour();
     const allotmentRecord = getTodayAllotment();
     addProductSubmission({
@@ -319,137 +374,134 @@ export default function ProductSubmissionScreen({ onStartNewShift, onBack, onOpe
       shiftEndAt,
       endedEarly: Boolean(endedEarly),
     });
+    setWorkerName(String(labour?.name ?? '').trim().split(/\s+/)[0] || '');
     setCompleted(saved);
   }
 
-  /* ---- shift-completed confirmation ---- */
+  /* ---- shift-submitted confirmation ---- */
   if (completed) {
+    const tiles = [
+      {
+        key: 'success',
+        icon: <CheckCircleIcon size={22} />,
+        value: completed.successful,
+        label: t('tileSuccessful'),
+      },
+      {
+        key: 'danger',
+        icon: <XIcon size={22} />,
+        value: completed.rejected,
+        label: t('tileRejected'),
+      },
+      {
+        key: 'info',
+        icon: <PackageIcon size={22} />,
+        value: completed.reusable,
+        label: t('tileReusable'),
+      },
+    ];
+    const rows = [
+      {
+        key: 'date',
+        icon: <CalendarIcon size={16} />,
+        label: t('shiftDate'),
+        value: formatDateNumeric(completed.shiftEndTime),
+      },
+      {
+        key: 'start',
+        icon: <ClockIcon size={16} />,
+        label: t('shiftStartedShort'),
+        value: formatTime12h(completed.shiftStartTime),
+      },
+      {
+        key: 'end',
+        icon: <ClockIcon size={16} />,
+        label: t('shiftEndedShort'),
+        value: formatTime12h(completed.shiftEndTime),
+      },
+      {
+        key: 'total',
+        icon: <HourglassIcon size={16} />,
+        label: t('shiftTotalTime'),
+        value: formatTotalTime(
+          completed.shiftStartTime,
+          completed.shiftEndTime,
+          t('hourShort'),
+          t('minuteShort'),
+        ),
+      },
+    ];
+
     return (
-      <div className="home product-submit">
+      <div className="home product-submit product-submit--done">
         <header className="home__topbar">
           <BrandLogo />
           <LanguageDropdown />
         </header>
 
         <div className="product-submit__main">
+          {/* Success badge: green disc inside a soft halo ring. */}
           <span
             className="icon-badge icon-badge--lg product-submit__sent-icon"
             aria-hidden="true"
           >
-            <CheckCircleIcon size={34} />
+            <CheckIcon size={44} />
           </span>
+          <h1 className="screen__title">{t('shiftSubmittedTitle')}</h1>
+          <p className="screen__subtitle">
+            {workerName
+              ? t('shiftSubmittedSub').replace('{name}', workerName)
+              : t('shiftSubmittedSubNoName')}
+          </p>
 
-          {/* The submitted counts as a small table: header row, one row
-              per product type (icon + label + count), and the shift date,
-              start time and end time in the footer. Styling: .output__table*
-              rules. */}
-          <table className="output__table">
-            <thead>
-              <tr>
-                <th scope="col">
-                  <span className="output__th">
-                    <PackageIcon size={13} />
-                    {t('productColLabel')}
-                  </span>
-                </th>
-                <th scope="col">
-                  <span className="output__th">
-                    <TargetIcon size={13} />
-                    {t('countColLabel')}
-                  </span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row" className="output__item">
-                  <span className="output__item-inner output__item-inner--success">
-                    <CheckCircleIcon size={16} />
-                    {t('successfulProducts')}
-                  </span>
-                </th>
-                <td className="output__count output__count--success">
-                  {completed.successful}
-                </td>
-              </tr>
-              <tr>
-                <th scope="row" className="output__item">
-                  <span className="output__item-inner output__item-inner--danger">
-                    <XIcon size={16} />
-                    {t('rejectedProducts')}
-                  </span>
-                </th>
-                <td className="output__count output__count--danger">
-                  {completed.rejected}
-                </td>
-              </tr>
-              <tr>
-                <th scope="row" className="output__item">
-                  <span className="output__item-inner output__item-inner--info">
-                    <PackageIcon size={16} />
-                    {t('reusableProducts')}
-                  </span>
-                </th>
-                <td className="output__count output__count--info">
-                  {completed.reusable}
-                </td>
-              </tr>
-            </tbody>
-            <tfoot>
-              <tr>
-                <td colSpan={2} className="output__foot">
-                  {/* Date row: calendar icon + the translated label with the
-                      shift date (DD-MM-YYYY) in bold. */}
-                  <span className="output__foot-inner">
-                    <CalendarIcon size={14} />
-                    {t('shiftDate')}:
-                    <strong>{formatDateNumeric(completed.shiftEndTime)}</strong>
-                  </span>
-                </td>
-              </tr>
-              <tr>
-                <td colSpan={2} className="output__foot">
-                  {/* Start row: clock icon + the translated label with the
-                      shift's start time (12-hour) in bold. */}
-                  <span className="output__foot-inner">
-                    <ClockIcon size={14} />
-                    {t('shiftStartedAt')}:
-                    <strong>{formatTime12h(completed.shiftStartTime)}</strong>
-                  </span>
-                </td>
-              </tr>
-              <tr>
-                <td colSpan={2} className="output__foot">
-                  {/* End row: clock icon + the translated label with the
-                      shift's end time (12-hour) in bold. */}
-                  <span className="output__foot-inner">
-                    <ClockIcon size={14} />
-                    {t('shiftEndedAt')}:
-                    <strong>{formatTime12h(completed.shiftEndTime)}</strong>
-                  </span>
-                </td>
-              </tr>
-            </tfoot>
-          </table>
+          <div className="sub-done__card">
+            <div className="sub-done__tiles">
+              {tiles.map((tile) => (
+                <div
+                  key={tile.key}
+                  className={`sub-done__tile sub-done__tile--${tile.key}`}
+                >
+                  {tile.icon}
+                  <span className="sub-done__num">{tile.value}</span>
+                  <span className="sub-done__tile-label">{tile.label}</span>
+                </div>
+              ))}
+            </div>
 
-          <button
-            type="button"
-            className="btn-primary product-submit__action"
-            onClick={onStartNewShift}
-          >
-            {t('returnToHomePage')}
-          </button>
-          <div className="allot__more">
-            <PrimaryButton
-              variant="purple"
+            <dl className="sub-done__rows">
+              {rows.map((row) => (
+                <div key={row.key} className="sub-done__row">
+                  <dt>
+                    {row.icon}
+                    {row.label}
+                  </dt>
+                  <dd>{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+
+          <div className="sub-done__actions">
+            <button
+              type="button"
+              className="sub-done__primary"
+              onClick={onStartNewShift}
+            >
+              <HomeIcon size={20} />
+              {t('returnToHome')}
+            </button>
+            <button
+              type="button"
+              className="sub-done__secondary"
               onClick={() => onOpenScreen?.('machine-allotment')}
             >
+              <PlusIcon size={20} />
               {t('allotStartAnotherShift')}
-            </PrimaryButton>
+            </button>
+            <button type="button" className="link-button" onClick={onLogout}>
+              {t('logout')}
+            </button>
           </div>
-          {/* <button type="button" className="link-button" onClick={onLogout}>
-            {t('logout')}
-          </button> */}
         </div>
       </div>
     );
@@ -457,15 +509,14 @@ export default function ProductSubmissionScreen({ onStartNewShift, onBack, onOpe
 
   /* ---- the count form ---- */
   return (
-    <div className="home product-submit">
+    <div className="home product-submit product-submit--form">
       <header className="home__topbar">
         <BrandLogo />
         <LanguageDropdown />
       </header>
 
       {/* Back to the homepage — the shift is still running until the counts
-          are submitted, so the worker can back out. Same shared pill as the
-          other screens (.back-button.home__back in screens.css). */}
+          are submitted, so the worker can back out. */}
       <button
         type="button"
         className="back-button home__back"
@@ -473,41 +524,28 @@ export default function ProductSubmissionScreen({ onStartNewShift, onBack, onOpe
         onClick={onBack}
       >
         <ArrowLeftIcon size={18} aria-hidden="true" />
-        <span>{t('backToHome')}</span>
+        <span>{t('back')}</span>
       </button>
 
       <div className="product-submit__main">
         <h1 className="screen__title">{t('productSubmission')}</h1>
-        <p className="screen__subtitle">{t('productSubmissionSub')}</p>
 
-        {/* Machine chip (from the allotment) — the assigned quantity now
-            lives in the count card's footer strip, so the chip only
-            names the machine. */}
-        <div className="product-submit__assigned demo-chip">
-          {allotment ? allotment.machineName : t('assignedQuantity')}
+        {/* Machine chip + one-line subtitle. */}
+        <div className="product-submit__meta">
+          <span className="product-submit__chip">
+            {allotment ? allotment.machineName : t('assignedQuantity')}
+          </span>
+          <span className="product-submit__meta-text">
+            {t('productSubmissionSubShort')}
+          </span>
         </div>
 
-        {/* Three counts — type, step with − / +, or speak each one. The
-            rows sit inside one summary card that mirrors the shift-
-            completed table's anatomy (soft-blue header strip, hairline
-            row dividers, footer strip) so both screens read as the same
-            design language. Styling: .qty-card* rules. */}
+        {/* Three counts — type, step with − / +, or speak each one. */}
         <div className="qty-card">
-          <div className="qty-card__head">
-            <span className="output__th">
-              <PackageIcon size={13} />
-              {t('productColLabel')}
-            </span>
-            <span className="output__th">
-              <TargetIcon size={13} />
-              {t('countColLabel')}
-            </span>
-          </div>
-
           <div className="qty-card__rows">
             <QuantityField
               accent="success"
-              icon={<CheckCircleIcon size={16} />}
+              icon={<CheckCircleIcon size={18} />}
               label={t('successfulProducts')}
               value={counts.successful}
               onChange={(value) => setCount('successful', value)}
@@ -518,7 +556,7 @@ export default function ProductSubmissionScreen({ onStartNewShift, onBack, onOpe
             />
             <QuantityField
               accent="danger"
-              icon={<XIcon size={16} />}
+              icon={<XIcon size={18} />}
               label={t('rejectedProducts')}
               value={counts.rejected}
               onChange={(value) => setCount('rejected', value)}
@@ -529,7 +567,7 @@ export default function ProductSubmissionScreen({ onStartNewShift, onBack, onOpe
             />
             <QuantityField
               accent="info"
-              icon={<PackageIcon size={16} />}
+              icon={<PackageIcon size={18} />}
               label={t('reusableProducts')}
               value={counts.reusable}
               onChange={(value) => setCount('reusable', value)}
@@ -542,8 +580,10 @@ export default function ProductSubmissionScreen({ onStartNewShift, onBack, onOpe
 
           <div className="qty-card__foot">
             <span className="output__foot-inner">
-              <PackageIcon size={14} />
-              {t('assignedQuantity')}:
+              <span className="qty-card__foot-label">
+                <PackageIcon size={16} />
+                {t('assignedQuantity')}
+              </span>
               <strong>{assigned}</strong>
             </span>
           </div>
@@ -582,14 +622,24 @@ export default function ProductSubmissionScreen({ onStartNewShift, onBack, onOpe
         {error && <p className="field__error product-submit__error">{error}</p>}
 
         <div className="product-submit__actions">
-          <PrimaryButton
+          <button
+            type="button"
+            className="product-submit__confirm"
             onClick={() => submitCounts({ endedEarly: false })}
             disabled={submitting}
           >
-            {submitting ? t('reportSubmitting') : t('confirmQuantity')}
-          </PrimaryButton>
+            {submitting ? (
+              t('reportSubmitting')
+            ) : (
+              <>
+                <CheckIcon size={20} />
+                {t('confirmSubmit')}
+              </>
+            )}
+          </button>
           {/* Manual early shift completion: end the shift now with the
-              entered counts instead of waiting for the timer's auto-end. */}
+              entered counts instead of waiting for the timer's auto-end.
+              Delete this button if you don't need the endedEarly flag. */}
           <button
             type="button"
             className="link-button"

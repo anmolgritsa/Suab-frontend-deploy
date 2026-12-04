@@ -1,25 +1,30 @@
 /**
- * MachineInputsScreen.jsx — "Machine Inputs" (Option B)
+ * MachineInputsScreen.jsx — "Machine Inputs"
  *
  * Layout:
- *  - Navbar + heading are fixed at the top and never scroll.
- *  - Material data sits in the centre of the remaining space.
- *  - No cards, no bold text, no buttons. Hierarchy comes from size and colour.
+ *  - Navbar, Back pill and heading stay at the top.
+ *  - Material cards scroll in the middle if there are several.
+ *  - Continue button is pinned to the bottom.
  *
- * i18n keys needed: machineInputsTitle, machineInputsSub, materialLabel,
- * gradeLabel, specificationLabel, noInputs, backToAllotment.
+ * i18n keys needed: back, machineInputsTitle, machineInputsSub, materialLabel,
+ * gradeLabel, specificationLabel, noInputs, continue.
+ *
+ * Icons needed in ../components/icons.jsx: ArrowLeftIcon, ArrowRightIcon.
+ * Image asset: put your coil image at ../assets/steel-coil.png
+ * (or set m.image on a material to override per item).
  */
 
 import BrandLogo from '../components/BrandLogo.jsx'
 import LanguageDropdown from '../components/LanguageDropdown.jsx'
-import { ArrowLeftIcon } from '../components/icons.jsx'
+import { ArrowLeftIcon, ArrowRightIcon } from '../components/icons.jsx'
 import { useI18n } from '../i18n.jsx'
+import coilImage from '../../assets/steel-coil.png'
 import '../styles/machine-inputs.css'
 
 const pick = (obj, keys) =>
   keys.map((k) => obj?.[k]).find((v) => v != null && v !== '')
 
-export default function MachineInputsScreen({ assignment, onBack }) {
+export default function MachineInputsScreen({ assignment, onBack, onContinue }) {
   const { t } = useI18n()
 
   const materials =
@@ -30,22 +35,16 @@ export default function MachineInputsScreen({ assignment, onBack }) {
 
   return (
     <div className="mi-screen">
-      {/* Fixed top: navbar + heading */}
       <div className="mi-fixed">
         <header className="mi-nav">
           <BrandLogo height={26} />
           <LanguageDropdown />
         </header>
 
-        {/* Back arrow sits just below the navbar */}
         <div className="mi-backbar">
-          <button
-            type="button"
-            className="mi-back"
-            aria-label={t('backToAllotment')}
-            onClick={onBack}
-          >
-            <ArrowLeftIcon size={22} />
+          <button type="button" className="mi-back" onClick={onBack}>
+            <ArrowLeftIcon size={16} />
+            <span>{t('back')}</span>
           </button>
         </div>
 
@@ -55,39 +54,52 @@ export default function MachineInputsScreen({ assignment, onBack }) {
         </div>
       </div>
 
-      {/* Centred data */}
       <main className="mi-body">
-        <div className="mi-mid">
-          {materials.length === 0 ? (
-            <p className="mi-empty">{t('noInputs')}</p>
-          ) : (
-            materials.map((m, i) => (
-              <section className="mi-item" key={m.id ?? i}>
-                <table className="mi-table">
-                  <caption className="mi-item__tag">
-                    {t('materialLabel')} {i + 1}
-                  </caption>
-                  <tbody>
-                    <tr className="mi-row mi-row--name">
-                      <td colSpan={2}>
-                        {pick(m, ['material_name', 'name', 'product_name']) ?? '—'}
-                      </td>
-                    </tr>
-                    <tr className="mi-row mi-row--grade">
-                      <th scope="row"><span>{t('gradeLabel')}</span></th>
-                      <td><span>{pick(m, ['grade']) ?? '—'}</span></td>
-                    </tr>
-                    <tr className="mi-row mi-row--spec">
-                      <th scope="row"><span>{t('specificationLabel')}</span></th>
-                      <td><span>{pick(m, ['specification', 'spec']) ?? '—'}</span></td>
-                    </tr>
-                  </tbody>
-                </table>
+        {materials.length === 0 ? (
+          <p className="mi-empty">{t('noInputs')}</p>
+        ) : (
+          materials.map((m, i) => {
+            const name = pick(m, ['material_name', 'name', 'product_name']) ?? '—'
+            const grade = pick(m, ['grade']) ?? '—'
+            const spec = pick(m, ['specification', 'spec']) ?? '—'
+
+            return (
+              <section className="mi-card" key={m.id ?? i}>
+                <div className="mi-card__media">
+                  <img src={m.image ?? coilImage} alt={name} />
+                </div>
+
+                <p className="mi-card__tag">
+                  {t('materialLabel')} {i + 1}
+                </p>
+                <h2 className="mi-card__name">{name}</h2>
+
+                <dl className="mi-card__rows">
+                  <div className="mi-card__row">
+                    <dt>{t('gradeLabel')}</dt>
+                    <dd>
+                      <span className="mi-pill mi-pill--grade">{grade}</span>
+                    </dd>
+                  </div>
+                  <div className="mi-card__row">
+                    <dt>{t('specificationLabel')}</dt>
+                    <dd>
+                      <span className="mi-pill mi-pill--spec">{spec}</span>
+                    </dd>
+                  </div>
+                </dl>
               </section>
-            ))
-          )}
-        </div>
+            )
+          })
+        )}
       </main>
+
+      <footer className="mi-footer">
+        <button type="button" className="mi-continue" onClick={onContinue ?? onBack}>
+          <span>{t('continue')}</span>
+          <ArrowRightIcon size={20} />
+        </button>
+      </footer>
     </div>
   )
 }

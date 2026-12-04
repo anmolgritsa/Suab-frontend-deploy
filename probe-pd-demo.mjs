@@ -143,25 +143,25 @@ try {
     (async () => {
       const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       document.querySelector('.allot-card--job').click();
-      for (let i = 0; i < 30 && !document.querySelector('.pd-screen'); i += 1) await sleep(100);
-      return Boolean(document.querySelector('.pd-screen'));
+      for (let i = 0; i < 30 && !document.querySelector('.pdim-screen'); i += 1) await sleep(100);
+      return Boolean(document.querySelector('.pdim-screen'));
     })()
   `)
   await sleep(500)
 
   const pd = JSON.parse(await evaluate(page, `
     JSON.stringify({
-      title: document.querySelector('.pd__title')?.textContent.trim() ?? null,
-      product: document.querySelector('.pd-dims__product')?.textContent.trim() ?? null,
-      grade: document.querySelector('.pd-dims__grade')?.textContent.trim() ?? null,
-      rows: Array.from(document.querySelectorAll('.pd-dims__item')).map((row) => ({
-        label: row.querySelector('.pd-dims__label')?.textContent.trim() ?? null,
-        num: row.querySelector('.pd-dims__num')?.textContent.trim() ?? null,
-        unit: row.querySelector('.pd-dims__unit')?.textContent.trim() ?? null,
+      title: document.querySelector('.pdim-heading__title')?.textContent.trim() ?? null,
+      product: document.querySelector('.pdim-dims__product')?.textContent.trim() ?? null,
+      grade: document.querySelector('.pdim-dims__grade')?.textContent.trim() ?? null,
+      rows: Array.from(document.querySelectorAll('.pdim-dims__item')).map((row) => ({
+        label: row.querySelector('.pdim-dims__label')?.textContent.trim() ?? null,
+        num: row.querySelector('.pdim-dims__num')?.textContent.trim() ?? null,
+        unit: row.querySelector('.pdim-dims__unit')?.textContent.trim() ?? null,
       })),
-      callouts: Array.from(document.querySelectorAll('.pd-callout')).map((c) => c.textContent.trim()),
-      emDashes: document.querySelectorAll('.pd-dims__num').length
-        && Array.from(document.querySelectorAll('.pd-dims__num')).filter((n) => n.textContent.trim() === '—').length,
+      callouts: Array.from(document.querySelectorAll('.pdim-box__text')).map((c) => c.textContent.trim()),
+      emDashes: document.querySelectorAll('.pdim-dims__num').length
+        && Array.from(document.querySelectorAll('.pdim-dims__num')).filter((n) => n.textContent.trim() === '—').length,
     })
   `))
   check('screen title', pd.title === 'Product Dimensions', String(pd.title))

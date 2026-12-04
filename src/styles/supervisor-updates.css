@@ -260,6 +260,44 @@
   color: #7c8aa5;
 }
 
+/* ---- design alignment (mockup: "LabourUpdates") ----
+   Scoped to this screen only (.home.supu). The mockup left-aligns the
+   title block under the back chip, darkens the secondary text to a
+   slate-600 ink, shows the demo row on pure white, and renders the
+   empty state as a calm mid-grey line. ---- */
+.home.supu .screen__title {
+  align-self: flex-start;
+  text-align: left;
+  font-size: 26px;
+  margin-top: 10px;
+}
+
+.home.supu .screen__subtitle {
+  align-self: flex-start;
+  text-align: left;
+  margin-top: 4px;
+  color: #475569;
+  font-weight: 600;
+}
+
+/* Secondary text inside rows and labels — the mockup's slate-600. */
+.home.supu .supu__text small,
+.home.supu .supu__audio-label {
+  color: #475569;
+}
+
+/* The demo row reads as a real update card: pure white like the mockup. */
+.home.supu .supu__row--demo {
+  background: #ffffff;
+}
+
+/* Empty state: slightly larger, calmer grey (mockup "No other work
+   updates yet"). */
+.home.supu .supu__empty {
+  font-size: 14px;
+  color: #64748b;
+}
+
 /* ---- full-screen viewer: the update enlarged, with a close button ---- */
 .supu__modal {
   position: fixed;
