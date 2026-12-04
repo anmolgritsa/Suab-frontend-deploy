@@ -6093,3 +6093,370 @@ button.allot-card:disabled:active {
   letter-spacing: 2px;
   opacity: 0.9;
 }
+/* ==========================================================================
+   Attendance screen — redesign (.attx__*)
+   --------------------------------------------------------------------------
+   Append to the bottom of screens.css. Everything is scoped to .attx so the
+   older .att__* rules (used by the location-gate screens) stay untouched.
+   ========================================================================== */
+
+.attx {
+  --attx-ink: #0f172a;
+  --attx-muted: #475569;
+  --attx-primary: #1d4ed8;
+  --attx-primary-soft: #e4edfd;
+  --attx-green: #16a34a;
+  --attx-green-ink: #166534;
+  --attx-green-soft: #e6f6ea;
+
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+  overflow-y: auto;
+  color: var(--attx-ink);
+}
+
+/* ---- greeting ---- */
+.attx__hello {
+  margin-top: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.attx__greet {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--attx-muted);
+}
+
+.attx__name {
+  margin: 2px 0 0;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.attx__site {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--attx-primary-soft);
+  color: #1e3a8a;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+/* ---- clock card ---- */
+.attx__clock {
+  margin-top: 22px;
+  padding: 20px 16px 16px;
+  border-radius: 28px;
+  background: #ffffff;
+  box-shadow: 0 10px 30px rgba(30, 58, 138, 0.08);
+  text-align: center;
+}
+
+.attx__date {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--attx-muted);
+}
+
+.attx__time {
+  margin: 4px 0 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.attx__time-main {
+  font-size: 60px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.attx__time-period {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--attx-muted);
+}
+
+.attx__shift {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.attx__shift-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 8px;
+  border-radius: 18px;
+  background: #f4f7fe;
+}
+
+.attx__shift-tile small {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--attx-muted);
+}
+
+.attx__shift-tile strong {
+  font-size: 18px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- location banner ---- */
+.attx__loc {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 20px;
+  background: var(--attx-green-soft);
+}
+
+.attx__loc-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: var(--attx-green-ink);
+}
+
+.attx__loc-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.attx__loc-text strong {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--attx-green-ink);
+}
+
+.attx__loc-text small {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1f3b2a;
+}
+
+/* ---- Check In button ---- */
+.attx__cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 26px;
+}
+
+/* Soft blue halo behind the button. */
+.attx__halo {
+  width: 186px;
+  height: 186px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle, rgba(29, 78, 216, 0.18) 0%, rgba(29, 78, 216, 0.06) 70%);
+}
+
+.attx__halo--busy {
+  animation: attx-breathe 1.2s ease-in-out infinite;
+}
+
+@keyframes attx-breathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+
+.attx__btn {
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  border: 6px solid #ffffff;
+  background: var(--attx-primary);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: inherit;
+  cursor: pointer;
+  box-shadow:
+    0 14px 30px rgba(29, 78, 216, 0.35),
+    0 2px 6px rgba(15, 23, 42, 0.1);
+  transition: transform 0.12s ease, background 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.attx__btn:active {
+  transform: scale(0.96);
+  background: #1e40af;
+}
+
+.attx__btn:disabled {
+  cursor: default;
+}
+
+.attx__btn:disabled:active {
+  transform: none;
+}
+
+.attx__btn:focus-visible {
+  outline: 3px solid #93b4fb;
+  outline-offset: 4px;
+}
+
+/* Already checked in: green "Continue" button. */
+.attx__btn--done {
+  background: var(--attx-green);
+  box-shadow: 0 14px 30px rgba(22, 163, 74, 0.3);
+}
+
+.attx__btn--done:active {
+  background: #15803d;
+}
+
+.attx__btn-label {
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+  padding: 0 10px;
+}
+
+.attx__hint {
+  margin: 14px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--attx-muted);
+}
+
+/* ---- this week strip ---- */
+.attx__week {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 24px;
+  padding: 14px 14px 12px 18px;
+  border-radius: 22px;
+  background: #ffffff;
+  box-shadow: 0 6px 20px rgba(30, 58, 138, 0.06);
+}
+
+.attx__week-title {
+  margin: 0;
+  flex: 0 0 52px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: #334155;
+}
+
+.attx__days {
+  list-style: none;
+  margin: 0 0 0 auto;
+  padding: 0;
+  display: flex;
+  gap: 6px;
+}
+
+.attx__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 34px;
+}
+
+.attx__dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+}
+
+.attx__day-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--attx-muted);
+  white-space: nowrap;
+}
+
+.attx__day--done .attx__dot {
+  background: var(--attx-green);
+  color: #ffffff;
+}
+
+.attx__day--today .attx__dot {
+  border: 3px solid var(--attx-primary);
+}
+
+.attx__day--today .attx__day-label {
+  color: var(--attx-primary);
+  font-weight: 800;
+}
+
+.attx__day--upcoming .attx__dot {
+  border: 2px dashed #b6c0d1;
+}
+
+/* ---- small phones ---- */
+@media (max-width: 360px) {
+  .attx__time-main {
+    font-size: 52px;
+  }
+
+  .attx__halo {
+    width: 164px;
+    height: 164px;
+  }
+
+  .attx__btn {
+    width: 132px;
+    height: 132px;
+  }
+
+  .attx__week {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .attx__days {
+    margin-left: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attx__halo--busy {
+    animation: none;
+  }
+
+  .attx__btn {
+    transition: none;
+  }
+}

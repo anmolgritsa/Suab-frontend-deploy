@@ -50,6 +50,18 @@ export const LANGUAGES = [
 
 const en = {
     "0": "0",
+    attGreetingMorning: "Good morning,",
+attGreetingAfternoon: "Good afternoon,",
+attGreetingEvening: "Good evening,",
+attSite: "Site: {site}",
+attShiftStart: "Shift start",
+attShiftEnd: "Shift end",
+attAtSiteTitle: "You are at the work site",
+attAtSiteSub: "Location verified · ready to check in",
+attTapHint: "Tap to mark your attendance",
+attThisWeek: "This week",
+attToday: "Today",
+
      speakOrType: "Type the number or tap the mic to speak",
     productSubmissionSubShort: "Shift complete. Enter today's count.",
     confirmSubmit: "Confirm & Submit",
