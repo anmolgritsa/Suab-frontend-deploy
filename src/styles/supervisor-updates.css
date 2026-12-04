@@ -3,8 +3,9 @@
    --------------------------------------------------------------------------
    Opened from the dashboard's "Labour Updates" card. Reuses the labour
    homepage's shell (.home, .home__topbar, .home__back) and the app's card
-   language (white cards, soft shadows, standard control height); everything
-   below is scoped to .supu__* so no shared rule is touched.
+   language (white cards, soft shadows, 16px corners — the same as the
+   Reports and Alerts screens); everything below is scoped to .supu__* so
+   no shared rule is touched.
    ========================================================================== */
 .supu__body {
   width: 100%;
@@ -16,7 +17,7 @@
   padding-bottom: 32px;
 }
 
-/* ---- roster: one compact row per labourer ---- */
+/* ---- update rows ---- */
 .supu__list {
   list-style: none;
   margin: 0;
@@ -27,18 +28,24 @@
 }
 
 .supu__row {
+  container-type: inline-size; /* the badge compacts on narrow rows */
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 14px;
-  border-radius: var(--radius-input);
+  padding: 12px 14px;
+  border-radius: 16px;
   background: var(--card);
   border: 1.5px solid var(--border);
   box-shadow: var(--shadow-card);
 }
 
-/* Initials avatar — colored circle, the same soft palette the dashboard's
-   action cards use. */
+/* A row carrying photos/videos: keep the avatar, play button and badge at
+   the top instead of centring them against tall media. */
+.supu__row:has(.supu__media) {
+  align-items: flex-start;
+}
+
+/* Initials avatar. */
 .supu__avatar {
   width: 40px;
   height: 40px;
@@ -85,24 +92,32 @@
 }
 
 .supu__text strong {
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 800;
   color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
+/* "9988 · Machine No. M-01" stays on one line — it used to break at the
+   hyphen ("M-" / "01"). */
 .supu__text small {
   font-size: 12px;
   font-weight: 600;
   color: var(--text-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-/* Video thumbnail — the Play/View button (colored placeholder + play icon). */
+/* Play / view button. */
 .supu__thumb {
-  width: 52px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   flex-shrink: 0;
   border: none;
-  border-radius: 10px;
+  border-radius: 50%;
   background: var(--blue-soft);
   color: var(--blue);
   display: inline-flex;
@@ -114,7 +129,15 @@
 
 .supu__thumb:hover {
   background: #d8e8fd;
-  transform: translateY(-1px);
+}
+
+.supu__thumb:active {
+  transform: scale(0.95);
+}
+
+.supu__thumb:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
 }
 
 /* Muted "not submitted" placeholder — no update to play. */
@@ -128,13 +151,17 @@
 .supu__badge {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
+  gap: 4px;
+  padding: 4px 9px;
   border-radius: 999px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 800;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.2px;
   white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.supu__badge svg {
   flex-shrink: 0;
 }
 
@@ -148,7 +175,17 @@
   color: #8a5a10;
 }
 
-/* ---- date-wise grouping: one heading per factory day ---- */
+/* Narrow rows (small phones): the badge shrinks to its check icon so the
+   name and machine line keep their room. */
+@container (max-width: 320px) {
+  .supu__badge {
+    font-size: 0;
+    gap: 0;
+    padding: 5px;
+  }
+}
+
+/* ---- date-wise grouping ---- */
 .supu__date-group {
   display: flex;
   flex-direction: column;
@@ -164,14 +201,14 @@
   color: #7c8aa5;
 }
 
-/* A row's details text and inline media (images/videos) — the row becomes a
-   column when it carries media so the previews get the full card width. */
+/* ---- details text + inline media inside a live row ---- */
 .supu__details {
   display: block;
-  margin-top: 3px;
-  font-size: 12px;
+  margin-top: 4px;
+  font-size: 12.5px;
   line-height: 1.45;
   color: #4a5872;
+  overflow-wrap: anywhere;
 }
 
 .supu__media {
@@ -182,57 +219,66 @@
 }
 
 .supu__media-img {
-  width: 96px;
-  height: 96px;
+  width: 88px;
+  height: 88px;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: 12px;
   border: 1.5px solid var(--border);
   cursor: zoom-in;
 }
 
 .supu__media-video {
+  display: block;
   width: 100%;
-  max-width: 260px;
-  border-radius: 10px;
+  max-width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: 12px;
   border: 1.5px solid var(--border);
   background: #0b1220;
 }
 
-/* ---- demo media row: one bundled video + one bundled voice note ----
-   Static demo content shown above the live feed. Scoped to .supu__demo*
-   so no shared rule is touched. */
+/* ---- demo update: ONE white card ----
+   The section is the card; the row, the video and the voice note sit
+   inside it (the same layout as the Alerts screen's demo cards). */
 .supu__demo {
   width: 100%;
   max-width: 380px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 14px;
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-card);
 }
 
-/* The demo row reuses .supu__row; this only softens its shadow so the
-   card reads as a preview, not a live submission. */
+/* The row loses its own card chrome inside the demo card. */
 .supu__row--demo {
+  padding: 2px 2px 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
   box-shadow: none;
-  background: #f7f9fc;
 }
 
-/* The demo video gets the full card width (the live feed's inline videos
-   cap at 260px; the demo is the screen's featured media). */
+/* The demo video fills the card width. */
 .supu__media-video--demo {
-  max-width: 100%;
+  border-radius: 12px;
 }
 
-/* Voice-note block: a small mic label above the native audio player. */
+/* Voice-note block: mic label above the native player, on a soft grey
+   panel so it reads apart from the white card. */
 .supu__audio {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  padding: 10px 14px;
-  border-radius: var(--radius-input);
-  background: var(--card);
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f7f9fc;
   border: 1.5px solid var(--border);
-  box-shadow: var(--shadow-card);
 }
 
 .supu__audio-label {
@@ -246,25 +292,26 @@
   color: #7c8aa5;
 }
 
-/* Native audio controls, full width and touch-friendly on mobile. */
 .supu__audio-player {
+  display: block;
   width: 100%;
   height: 36px;
 }
 
-/* Empty state — no real submissions yet (no demo rows are shown). */
+/* Empty state — no real submissions yet. */
 .supu__empty {
-  margin: 24px 0;
+  margin: 8px 0;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1.5px dashed var(--border);
+  background: var(--card);
   text-align: center;
-  font-size: 13px;
-  color: #7c8aa5;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #64748b;
 }
 
-/* ---- design alignment (mockup: "LabourUpdates") ----
-   Scoped to this screen only (.home.supu). The mockup left-aligns the
-   title block under the back chip, darkens the secondary text to a
-   slate-600 ink, shows the demo row on pure white, and renders the
-   empty state as a calm mid-grey line. ---- */
+/* ---- page-level alignment (.home.supu) ---- */
 .home.supu .screen__title {
   align-self: flex-start;
   text-align: left;
@@ -280,25 +327,12 @@
   font-weight: 600;
 }
 
-/* Secondary text inside rows and labels — the mockup's slate-600. */
 .home.supu .supu__text small,
 .home.supu .supu__audio-label {
   color: #475569;
 }
 
-/* The demo row reads as a real update card: pure white like the mockup. */
-.home.supu .supu__row--demo {
-  background: #ffffff;
-}
-
-/* Empty state: slightly larger, calmer grey (mockup "No other work
-   updates yet"). */
-.home.supu .supu__empty {
-  font-size: 14px;
-  color: #64748b;
-}
-
-/* ---- full-screen viewer: the update enlarged, with a close button ---- */
+/* ---- full-screen viewer ---- */
 .supu__modal {
   position: fixed;
   inset: 0;
@@ -333,7 +367,6 @@
   background: rgba(255, 255, 255, 0.28);
 }
 
-/* The enlarged placeholder — a real build plays the video here. */
 .supu__modal-media {
   width: min(320px, 80vw);
   aspect-ratio: 16 / 10;
@@ -367,9 +400,6 @@
   opacity: 0.75;
 }
 
-/* Live voice note — a real play/stop button over the placeholder (the
-   clip plays through an Audio element). Transparent, so the placeholder's
-   soft-blue card stays the visual. */
 .supu__modal-play {
   border: none;
   background: transparent;
@@ -382,10 +412,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The labourer's details text under the caption — the update's "what was
-   done" line, kept narrow so long descriptions wrap inside the modal.
-   (.supu__modal-caption .supu__modal-details out-specifies the caption's
-   plain span rule above, so no !important is needed.) */
 .supu__modal-caption .supu__modal-details {
   max-width: 320px;
   margin-top: 6px;
@@ -396,12 +422,19 @@
   overflow-wrap: anywhere;
 }
 
+/* ---- small phones ---- */
+@media (max-width: 360px) {
+  .supu__demo {
+    padding: 10px;
+  }
 
+  .supu__media-img {
+    width: 76px;
+    height: 76px;
+  }
+}
 
-/* ---- ErrorBoundary fallback (App.jsx wraps the routed screen) ----
-   A screen that throws during render used to unmount the WHOLE tree -
-   the blank page. The fallback keeps the app frame usable: a short
-   message + a retry button, styled with the existing tokens. */
+/* ---- ErrorBoundary fallback (App.jsx wraps the routed screen) ---- */
 .errbound {
   flex: 1;
   display: flex;
