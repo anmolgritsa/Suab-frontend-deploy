@@ -16,8 +16,40 @@
   padding-bottom: 32px;
 }
 
-/* ---- date picker: calendar icon + native date input ---- */
 .suprep__date {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  color: var(--blue);
+}
+
+.suprep__date-value {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 750;
+  color: var(--text);
+}
+
+.suprep__date input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.suprep__date-chevron {
+  color: var(--text-soft);
+}
+
+/* ---- date picker: calendar icon + native date input ---- */
+/* .suprep__date {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -29,19 +61,19 @@
   color: var(--blue);
   box-shadow: var(--shadow-card);
   cursor: pointer;
-}
+} */
 
-.suprep__date input {
-  flex: 1;
-  min-width: 0;
-  border: none;
+/* .suprep__date input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  color: transparent;
   background: transparent;
-  font: inherit;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text);
-  outline: none;
-}
+  border: 0;
+  pointer-events: none;
+} */
 
 /* ---- roster: one collapsible card per labourer ---- */
 .suprep__list {

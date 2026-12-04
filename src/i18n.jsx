@@ -50,6 +50,7 @@ export const LANGUAGES = [
 
 const en = {
     "0": "0",
+    supRepReports: "Reports",
     attGreetingMorning: "Good morning,",
 attGreetingAfternoon: "Good afternoon,",
 attGreetingEvening: "Good evening,",

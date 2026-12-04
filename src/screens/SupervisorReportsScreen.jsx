@@ -580,7 +580,7 @@ export default function SupervisorReportsScreen({ onBack, onOpenAlerts }) {
               {/* Count label — "3 REPORTS". */}
               <p className="suprep__count" aria-live="polite">
                 {dayRows.length}{' '}
-                {dayRows.length === 1 ? t('supRepReport') : t('supRepReports')}
+                {dayRows.length === 1 ? t('supNavReports') : t('supNavReports')}
               </p>
 
               <ul className="suprep__list">
