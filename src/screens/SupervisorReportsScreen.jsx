@@ -18,7 +18,8 @@
  *   1. top bar      SUAB company logo + language dropdown
  *   2. back chip    round back button → the supervisor dashboard
  *   3. title        "Reports" + one-line hint
- *   4. date picker  native date input (defaults to today) — filters the
+ *   4. date picker  native date input (defaults to 3 Dec 2026 in this demo;
+ *                   use today's date for live data) — filters the
  *                   history to the chosen day
  *   5. cards        one collapsible card per submission that day —
  *                   initials avatar, labour name, employee code, machine
@@ -368,6 +369,10 @@ const STATUS_STYLES = {
   completed: 'green',
 };
 
+// The day the screen opens on (3 Dec 2026, i.e. 3-12-26), as YYYY-MM-DD.
+// Demo only — for live data, switch the initial state back to todayStr().
+const DEFAULT_DATE = '2026-12-03';
+
 // Today's date as a YYYY-MM-DD string (the native date input's format).
 function todayStr() {
   const now = new Date();
@@ -432,7 +437,8 @@ export default function SupervisorReportsScreen({ onBack, onOpenAlerts }) {
   const [expandedId, setExpandedId] = useState(null);
 
   // The selected day as a YYYY-MM-DD string (native date input value).
-  const [dateStr, setDateStr] = useState(todayStr());
+  // Defaults to 3 Dec 2026 in this demo.
+  const [dateStr, setDateStr] = useState(DEFAULT_DATE);
 
   /* ### fetch */
   // Load the work history (demo data here — no API call). Runs on mount and
@@ -502,7 +508,7 @@ export default function SupervisorReportsScreen({ onBack, onOpenAlerts }) {
       <p className="screen__subtitle">{t('supRepSub')}</p>
 
       <main className="suprep__body">
-        {/* Date picker — native input, defaults to today. */}
+        {/* Date picker — native input, defaults to 3 Dec 2026 (demo). */}
         <label className="suprep__date">
           <CalendarIcon size={18} aria-hidden="true" />
           <input
