@@ -259,7 +259,6 @@ export default function MachineAllotmentScreen({
         onClick={onBack}
       >
         <ArrowLeftIcon size={18} aria-hidden="true" />
-        <span>{t('backToCheckIn')}</span>
       </button>
 
       <div className="allot__main">

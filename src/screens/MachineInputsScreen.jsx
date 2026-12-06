@@ -37,14 +37,13 @@ export default function MachineInputsScreen({ assignment, onBack, onContinue }) 
     <div className="mi-screen">
       <div className="mi-fixed">
         <header className="mi-nav">
-          <BrandLogo height={26} />
+          <BrandLogo />
           <LanguageDropdown />
         </header>
 
         <div className="mi-backbar">
-          <button type="button" className="mi-back" onClick={onBack}>
+          <button type="button" className="mi-back" aria-label={t('back')} onClick={onBack}>
             <ArrowLeftIcon size={16} />
-            <span>{t('back')}</span>
           </button>
         </div>
 

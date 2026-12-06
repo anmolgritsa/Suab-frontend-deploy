@@ -8,13 +8,12 @@
 
 import logoUrl from '../assets/suab-logo.png';
 
-export default function BrandLogo({ height = 38 }) {
+export default function BrandLogo() {
   return (
     <img
       className="brand-logo"
       src={logoUrl}
       alt="SUAB"
-      style={{ height }}
       draggable="false"
     />
   );

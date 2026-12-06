@@ -881,7 +881,6 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
 
       <button type="button" className="back-button home__back" aria-label={t('supAssignBack')} onClick={onBack}>
         <ArrowLeftIcon size={18} aria-hidden="true" />
-        <span>{t('supAssignBack')}</span>
       </button>
 
       <h1 className="screen__title">{t('supAssignTitle')}</h1>
@@ -1382,8 +1381,8 @@ export default function SupervisorAssignMachineScreen({ onBack, onOpenReports, o
                     : t('supAssignConfirm')}
               </PrimaryButton>
             </div>
-            <button type="button" className="supa__back" onClick={() => setPreviewing(false)}>
-              {t('supAssignBack')}
+            <button type="button" className="supa__back" aria-label={t('supAssignBack')} onClick={() => setPreviewing(false)}>
+              <ArrowLeftIcon size={20} aria-hidden="true" />
             </button>
           </section>
         )}

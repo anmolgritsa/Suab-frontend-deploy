@@ -286,13 +286,13 @@ export default function HalfDayRequestScreen({ onBack }) {
           onClick={onBack}
         >
           <ArrowLeftIcon size={20} />
-          <span>{t('back')}</span>
         </button>
 
         {/* halfday__body: scoped positioning — see screens.css (.halfday__body). */}
         <div className="detail__body halfday__body">
           <h1 className="screen__title">{t('otherHalfDay')}</h1>
           <p className="screen__subtitle">{t('halfDaySub')}</p>
+          <br />
 
           <button
             type="button"

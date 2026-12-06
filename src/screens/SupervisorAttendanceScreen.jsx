@@ -329,7 +329,6 @@ export default function SupervisorAttendanceScreen({
         onClick={onBack}
       >
         <ArrowLeftIcon size={18} aria-hidden="true" />
-        <span>{t('supAttBack')}</span>
       </button>
 
       <h1 className="screen__title">{t('supAttTitle')}</h1>

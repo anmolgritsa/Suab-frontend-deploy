@@ -390,7 +390,6 @@ export default function SupervisorAlertsScreen({ onBack, onOpenReports }) {
         onClick={onBack}
       >
         <ArrowLeftIcon size={18} aria-hidden="true" />
-        <span>{t('supAlertBack')}</span>
       </button>
 
       <h1 className="screen__title">{t('supAlertTitle')}</h1>

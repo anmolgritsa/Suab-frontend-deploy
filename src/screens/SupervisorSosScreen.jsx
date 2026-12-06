@@ -201,7 +201,6 @@ export default function SupervisorSosScreen({ onBack }) {
         onClick={onBack}
       >
         <ArrowLeftIcon size={18} aria-hidden="true" />
-        <span>{t('sosScreenBack')}</span>
       </button>
 
       <h1 className="screen__title">{t('sosScreenTitle')}</h1>

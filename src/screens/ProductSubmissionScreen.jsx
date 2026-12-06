@@ -524,7 +524,6 @@ export default function ProductSubmissionScreen({
         onClick={onBack}
       >
         <ArrowLeftIcon size={18} aria-hidden="true" />
-        <span>{t('back')}</span>
       </button>
 
       <div className="product-submit__main">

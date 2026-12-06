@@ -525,12 +525,14 @@
   color: var(--blue) !important;
 }
 
-/* The preview's secondary "Back" — a quiet white pill under the confirm. */
+/* The preview's secondary back control — an icon-only circle under the confirm. */
 .supa__back {
-  width: 100%;
-  height: var(--control-h);
+  width: 44px;
+  height: 44px;
+  margin-right: auto;
+  margin-left: auto;
   margin-top: 12px;
-  border-radius: 999px;
+  border-radius: 50%;
   background: #ffffff;
   border: 1px solid var(--border);
   color: var(--text);
@@ -1024,8 +1026,8 @@
 }
 
 .supa__back {
-  height: 54px;
-  border-radius: 999px;
+  height: 44px;
+  border-radius: 50%;
   border: 2px solid #1d4ed8;
   color: #1d4ed8;
   font-weight: 800;

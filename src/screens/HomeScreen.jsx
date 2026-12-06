@@ -427,7 +427,7 @@ export default function HomeScreen({
       {/* ---- Top: navbar, back pill, status card (always visible) ---- */}
       <div className="hs-top">
         <header className="hs-nav">
-          <BrandLogo height={26} />
+          <BrandLogo />
           <LanguageDropdown />
         </header>
 
@@ -440,7 +440,6 @@ export default function HomeScreen({
             onClick={() => onOpenScreen('machine-allotment')}
           >
             <ArrowLeftIcon size={16} aria-hidden="true" />
-            <span>{t('backToMachine')}</span>
           </button>
         </div>
 

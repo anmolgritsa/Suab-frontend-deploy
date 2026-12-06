@@ -164,7 +164,6 @@ export default function MachineMaintenanceScreen({ onBack }) {
           onClick={onBack}
         >
           <ArrowLeftIcon size={20} />
-          <span>{t('back')}</span>
         </button>
 
         {/* maint__body: the half-day voice screen's scoped styles shared
@@ -224,7 +223,7 @@ export default function MachineMaintenanceScreen({ onBack }) {
               <span className="maint__voicehead-sub">{t('maintenanceVoiceSub')}</span>
             </span>
           </div>
-
+            <br/>
           <button
             type="button"
             className={`maint__mic${recording ? ' maint__mic--rec' : ''}`}
@@ -234,6 +233,7 @@ export default function MachineMaintenanceScreen({ onBack }) {
           >
             {recording ? <StopIcon size={38} /> : <MicIcon size={44} />}
           </button>
+          <br/>
 
           {statusLine && (
             <p

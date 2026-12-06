@@ -184,7 +184,6 @@ export default function WorkActivitiesScreen({ onBack }) {
           onClick={onBack}
         >
           <ArrowLeftIcon size={20} />
-          <span>{t('back')}</span>
         </button>
 
         {/* workact__body: the half-day voice screen's scoped styles shared
@@ -210,7 +209,7 @@ export default function WorkActivitiesScreen({ onBack }) {
               maxLength={200}
             />
           </div>
-
+            <br/>
           <button
             type="button"
             className={`workact__mic${recording ? ' workact__mic--rec' : ''}`}

@@ -48,11 +48,13 @@
 .mi-back {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 18px;
+  justify-content: center;
+  gap: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 1px solid var(--mi-border);
-  border-radius: 999px;
+  border-radius: 50%;
   background: #fff;
   color: var(--mi-ink);
   font: inherit;

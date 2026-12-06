@@ -9,6 +9,7 @@ import './styles/supervisor-attendance.css' // supervisor attendance screen
 import './styles/supervisor-requests.css' // supervisor requests screen
 import './styles/supervisor-reports.css' // supervisor reports screen
 import './styles/supervisor-alerts.css' // supervisor emergency-alerts screen
+import './styles/compact-mobile.css' // compact layouts for short phone viewports
 import App from './App.jsx'
 import { startSyncBridge } from './data/syncBridge.js'
 

@@ -1,0 +1,672 @@
+/* Compact spacing for short phone viewports such as iPhone SE. */
+@media (max-width: 390px) and (max-height: 740px) {
+  :root {
+    --box-pad: 16px 14px;
+    --control-h: 48px;
+    --tile-min-h: 148px;
+    --row-min-h: 80px;
+  }
+
+  .screen {
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+
+  .screen__header {
+    margin-bottom: 12px;
+  }
+
+  .screen__title {
+    font-size: 20px;
+  }
+
+  .screen__subtitle {
+    font-size: 13px;
+    line-height: 1.35;
+  }
+
+  .attx {
+    padding: 12px 14px calc(6px + env(safe-area-inset-bottom));
+  }
+
+  .attx__hello {
+    margin-top: 12px;
+  }
+
+  .attx__name {
+    font-size: 24px;
+  }
+
+  .attx__site {
+    margin-top: 8px;
+    padding: 6px 12px;
+  }
+
+  .attx__clock {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 22px;
+  }
+
+  .attx__time-main {
+    font-size: 50px;
+  }
+
+  .attx__shift {
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .attx__shift-tile {
+    padding: 8px 6px;
+  }
+
+  .attx__loc {
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px 12px;
+  }
+
+  .attx__cta {
+    margin-top: 12px;
+  }
+
+  .attx__halo {
+    width: 140px;
+    height: 140px;
+  }
+
+  .attx__btn {
+    width: 112px;
+    height: 112px;
+  }
+
+  .attx__btn-label {
+    font-size: 16px;
+  }
+
+  .attx__hint {
+    margin-top: 8px;
+    font-size: 13px;
+  }
+
+  .attx__week {
+    gap: 8px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 18px;
+  }
+
+  .home {
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .home__topbar {
+    gap: 8px;
+  }
+
+  .home__grid {
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .action-card {
+    gap: 12px;
+    padding: 14px;
+    border-radius: 20px;
+  }
+
+  .action-card__badge {
+    width: 56px;
+    height: 56px;
+  }
+
+  .action-card__label {
+    font-size: 16px;
+  }
+
+  .action-card--wide {
+    gap: 12px;
+  }
+
+  .home__endshift {
+    margin-top: 12px;
+  }
+
+  .home__sos {
+    padding-top: 12px;
+  }
+
+  .sos-button {
+    padding: 12px 0 10px;
+    border-radius: 20px;
+  }
+
+  .home.login .login__main {
+    padding: 14px 14px 10px;
+    gap: 10px;
+  }
+
+  .home.login .login__form {
+    gap: 10px;
+  }
+
+  .home.login .field__box {
+    min-height: 48px;
+  }
+
+  .home.login .btn-primary {
+    min-height: 50px;
+  }
+
+  .home.detail .detail__main {
+    padding: 4px 0 8px;
+  }
+
+  .detail__back {
+    margin: 0 0 8px;
+  }
+
+  .pin__main,
+  .bio__main {
+    padding: 4px 0;
+  }
+
+  .pin__dots {
+    margin-top: 14px;
+  }
+
+  .pin__forgot,
+  .bio__footer {
+    margin-top: 12px;
+  }
+
+  .bio-art {
+    width: 150px;
+    height: 150px;
+    margin-bottom: 12px;
+  }
+
+  .bio__sensor {
+    min-height: 48px;
+    margin-top: 14px;
+    padding: 10px 24px;
+  }
+
+  .keypad {
+    gap: 10px;
+    padding: 4px 0 8px;
+  }
+
+  .keypad__row {
+    gap: 12px;
+  }
+
+  .keypad__key {
+    height: 46px;
+  }
+
+  .halfday__mic,
+  .workact__mic,
+  .maint__mic {
+    width: 88px;
+    height: 88px;
+    margin-top: 18px;
+  }
+
+  .halfday__body .screen__title,
+  .workact__body .screen__title,
+  .maint__body .screen__title {
+    font-size: 24px;
+  }
+
+  .halfday__body,
+  .workact__body,
+  .maint__body {
+    padding-bottom: 12px;
+  }
+
+  .allot .home__back {
+    margin-top: 8px;
+  }
+
+  .allot .allot__checkin {
+    margin-top: 10px;
+  }
+
+  .allot .screen__title {
+    font-size: 24px;
+  }
+
+  .allot .allot__image {
+    aspect-ratio: 2.4 / 1;
+    margin-top: 10px;
+  }
+
+  .allot .allot__cards {
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .allot .allot-card {
+    min-height: 76px;
+    padding: 10px 12px;
+    gap: 12px;
+  }
+
+  .allot .allot-card__badge {
+    width: 48px;
+    height: 48px;
+  }
+
+  .allot .allot-card--machine .allot-card__value {
+    font-size: 24px;
+  }
+
+  .allot .allot__actions {
+    padding-top: 12px;
+  }
+
+  .allot .allot__actions .btn-primary {
+    min-height: 50px;
+    font-size: 16px;
+  }
+
+  .hs-top {
+    padding: 12px 14px 0;
+  }
+
+  .hs-backbar {
+    margin-top: 12px;
+  }
+
+  .hs-status {
+    gap: 8px;
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 18px;
+  }
+
+  .hs-status .shift-timer__time {
+    font-size: 28px;
+  }
+
+  .hs-status__machine-no {
+    font-size: 23px;
+  }
+
+  .hs-halfday {
+    margin-top: 8px;
+  }
+
+  .hs-body {
+    padding: 12px 14px 8px;
+  }
+
+  .hs-heading {
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+
+  .hs-grid {
+    gap: 10px;
+  }
+
+  .hs-card {
+    min-height: 124px;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 18px;
+  }
+
+  .hs-card__badge {
+    width: 44px;
+    height: 44px;
+  }
+
+  .hs-card__label {
+    font-size: 15px;
+  }
+
+  .hs-reset {
+    padding-top: 8px;
+  }
+
+  .hs-footer {
+    gap: 8px;
+    padding: 8px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .hs-endshift {
+    height: 48px;
+    font-size: 15px;
+  }
+
+  .hs-sos .sos-button {
+    min-height: 52px;
+    padding: 6px 16px;
+  }
+
+  .hs-sos .sos-button__sos {
+    font-size: 20px;
+  }
+
+  .mi-fixed,
+  .pdim-fixed {
+    padding: 12px 14px 0;
+  }
+
+  .mi-backbar,
+  .pdim-backbar {
+    margin-top: 12px;
+  }
+
+  .mi-heading,
+  .pdim-heading {
+    margin-top: 12px;
+  }
+
+  .mi-heading__title,
+  .pdim-heading__title {
+    font-size: 24px;
+  }
+
+  .mi-body,
+  .pdim-body {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .mi-card {
+    padding: 14px;
+    border-radius: 22px;
+  }
+
+  .mi-card__media {
+    height: 120px;
+  }
+
+  .mi-card__tag {
+    margin-top: 12px;
+  }
+
+  .mi-card__name {
+    margin-bottom: 8px;
+    font-size: 22px;
+  }
+
+  .mi-card__row {
+    padding: 10px 0;
+  }
+
+  .pdim-card--diagram {
+    padding: 2px 0;
+  }
+
+  .pdim-svg {
+    max-height: 112px;
+  }
+
+  .pdim-card--dims {
+    padding: 2px 14px;
+  }
+
+  .pdim-dims__head {
+    padding: 10px 0;
+  }
+
+  .pdim-dims__item {
+    gap: 10px;
+    padding: 9px 0;
+  }
+
+  .pdim-dims__icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .pdim-dims__num {
+    font-size: 22px;
+  }
+
+  .mi-footer,
+  .pdim-footer {
+    padding: 8px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mi-continue,
+  .pdim-continue {
+    height: 50px;
+    font-size: 16px;
+  }
+
+  .product-submit--form {
+    padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  }
+
+  .product-submit--form .product-submit__main {
+    padding-top: 8px;
+  }
+
+  .product-submit--form .screen__title {
+    font-size: 24px;
+  }
+
+  .product-submit--form .home__back {
+    margin-top: 8px;
+  }
+
+  .home.sup,
+  .home.supa,
+  .home.supu,
+  .home.supat,
+  .home.suprep,
+  .home.supal {
+    padding: 12px 14px calc(64px + env(safe-area-inset-bottom));
+  }
+
+  .home.sup .home__grid {
+    margin-top: 14px;
+  }
+
+  .home.sup .action-card {
+    min-height: 136px;
+  }
+
+  .home.supa .home__back,
+  .home.supat .home__back {
+    margin-top: 10px;
+  }
+
+  .home.supa .screen__title,
+  .home.supat .screen__title,
+  .home.supu .screen__title,
+  .home.suprep .screen__title,
+  .home.supal .screen__title,
+  .home.supr .screen__title {
+    margin-top: 10px;
+    font-size: 24px;
+  }
+
+  .home.supa .screen__subtitle,
+  .home.supat .screen__subtitle,
+  .home.supu .screen__subtitle,
+  .home.suprep .screen__subtitle,
+  .home.supal .screen__subtitle,
+  .home.supr .screen__subtitle {
+    margin-top: 4px;
+  }
+
+  .supa__body,
+  .supat__body,
+  .supu__body,
+  .suprep__body,
+  .supal__body,
+  .supr__body {
+    gap: 10px;
+    margin-top: 10px;
+    padding-bottom: 16px;
+  }
+
+  .supa__list,
+  .supat__list,
+  .supu__list,
+  .suprep__list,
+  .supal__list,
+  .supr__list {
+    gap: 8px;
+  }
+
+  .supa__emp,
+  .supat__row,
+  .supu__row,
+  .suprep__card,
+  .supal__card,
+  .supr__card {
+    padding: 10px 12px;
+  }
+
+  .sup__nav {
+    padding: 4px 6px calc(4px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 390px) and (max-height: 600px) {
+  .attx {
+    padding-top: 8px;
+  }
+
+  .attx__hello {
+    margin-top: 8px;
+  }
+
+  .attx__name {
+    font-size: 22px;
+  }
+
+  .attx__site {
+    margin-top: 6px;
+  }
+
+  .attx__clock {
+    margin-top: 8px;
+    padding: 8px 12px;
+  }
+
+  .attx__time-main {
+    font-size: 42px;
+  }
+
+  .attx__shift {
+    margin-top: 6px;
+  }
+
+  .attx__shift-tile {
+    padding: 6px;
+  }
+
+  .attx__loc {
+    margin-top: 8px;
+    padding: 8px 10px;
+  }
+
+  .attx__cta {
+    margin-top: 8px;
+  }
+
+  .attx__halo {
+    width: 104px;
+    height: 104px;
+  }
+
+  .attx__btn {
+    width: 84px;
+    height: 84px;
+    gap: 4px;
+  }
+
+  .attx__btn svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .attx__btn-label {
+    font-size: 14px;
+  }
+
+  .attx__hint {
+    margin-top: 6px;
+  }
+
+  .attx__week {
+    margin-top: 6px;
+    padding: 8px 10px;
+  }
+
+  .attx__dot {
+    width: 28px;
+    height: 28px;
+  }
+
+  .hs-top {
+    padding-top: 8px;
+  }
+
+  .hs-status {
+    margin-top: 6px;
+    padding: 8px 12px;
+  }
+
+  .hs-card {
+    min-height: 112px;
+    padding: 10px;
+  }
+
+  .hs-footer {
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .home.sup,
+  .home.supa,
+  .home.supu,
+  .home.supat,
+  .home.suprep,
+  .home.supal {
+    padding-top: 8px;
+  }
+
+  .home__grid {
+    margin-top: 10px;
+  }
+
+  .allot .home__back {
+    margin-top: 4px;
+  }
+
+  .allot .allot__checkin {
+    margin-top: 6px;
+  }
+
+  .allot .allot__image {
+    aspect-ratio: 2.8 / 1;
+    margin-top: 8px;
+  }
+
+  .allot .allot__cards {
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  .allot .allot-card {
+    min-height: 68px;
+    padding: 8px 10px;
+  }
+
+  .allot .allot-card__badge {
+    width: 42px;
+    height: 42px;
+  }
+
+  .allot .allot__actions {
+    padding-top: 8px;
+  }
+}

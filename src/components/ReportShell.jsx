@@ -30,7 +30,6 @@ export default function ReportShell({ theme, children, onBack }) {
         onClick={onBack}
       >
         <ArrowLeftIcon size={18} aria-hidden="true" />
-        <span>{t('backToHome')}</span>
       </button>
 
       {children}

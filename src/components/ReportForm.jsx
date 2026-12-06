@@ -51,6 +51,7 @@ import PrimaryButton from './PrimaryButton.jsx';
 import {
   CameraIcon,
   CheckCircleIcon,
+  ArrowLeftIcon,
   MicIcon,
   PlayIcon,
   RefreshIcon,
@@ -271,8 +272,8 @@ export default function ReportForm({ category, icon, title, subtitle, onBack, su
         <h1 className="screen__title">{t('reportSent')}</h1>
         <p className="screen__subtitle">{t('reportSentSub')}</p>
 
-        <button type="button" className="btn-primary report__action" onClick={onBack}>
-          {t('backToHome')}
+        <button type="button" className="btn-primary report__action" aria-label={t('backToHome')} onClick={onBack}>
+          <ArrowLeftIcon size={20} aria-hidden="true" />
         </button>
         <button type="button" className="link-button" onClick={handleReset}>
           {t('submitAnother')}

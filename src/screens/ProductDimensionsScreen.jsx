@@ -210,14 +210,13 @@ export default function ProductDimensionsScreen({
     <div className="pdim-screen">
       <div className="pdim-fixed">
         <header className="pdim-nav">
-          <BrandLogo height={26} />
+          <BrandLogo />
           <LanguageDropdown />
         </header>
 
         <div className="pdim-backbar">
-          <button type="button" className="pdim-back" onClick={onBack}>
+          <button type="button" className="pdim-back" aria-label={t('back')} onClick={onBack}>
             <ArrowLeftIcon size={16} />
-            <span>{t('back')}</span>
           </button>
         </div>
 

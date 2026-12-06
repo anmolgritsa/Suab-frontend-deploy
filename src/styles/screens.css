@@ -2695,6 +2695,8 @@ button.allot-card:disabled:active {
 .brand-logo {
   mix-blend-mode: multiply;
   width: auto;
+  height: 38px;
+  flex: none;
   user-select: none;
 }
 
@@ -2791,10 +2793,10 @@ button.allot-card:disabled:active {
    (icon + short label) and left-aligned under the top bar — it reads
    as navigation, not as one of the action cards. */
 .home__back {
-  width: auto;
-  height: 36px;
-  padding: 0 14px 0 11px;
-  gap: 7px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  gap: 0;
   border-radius: 999px;
   align-self: flex-start; /* .home centres children; the chip hugs the left */
   flex-shrink: 0;
@@ -3730,8 +3732,15 @@ button.allot-card:disabled:active {
 }
 
 .report__action {
-  width: 100%;
-  max-width: 320px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
+  max-width: none;
+  padding: 0;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   margin-top: 26px;
 }
 
@@ -5364,11 +5373,13 @@ button.allot-card:disabled:active {
 .mi-back {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 18px;
+  justify-content: center;
+  gap: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 1px solid var(--mi-border);
-  border-radius: 999px;
+  border-radius: 50%;
   background: #fff;
   color: var(--mi-ink);
   font: inherit;
@@ -5597,11 +5608,13 @@ button.allot-card:disabled:active {
 .pdim-back {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 18px;
+  justify-content: center;
+  gap: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 1px solid var(--pd-border);
-  border-radius: 999px;
+  border-radius: 50%;
   background: #fff;
   color: var(--pd-ink);
   font: inherit;
@@ -5874,11 +5887,13 @@ button.allot-card:disabled:active {
 .hs-back {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 18px;
+  justify-content: center;
+  gap: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
   border: 1px solid var(--hs-border);
-  border-radius: 999px;
+  border-radius: 50%;
   background: #fff;
   color: var(--hs-ink);
   font: inherit;

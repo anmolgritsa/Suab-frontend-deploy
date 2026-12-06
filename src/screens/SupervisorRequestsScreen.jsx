@@ -237,7 +237,6 @@ export default function SupervisorRequestsScreen({ onBack }) {
         onClick={onBack}
       >
         <ArrowLeftIcon size={18} aria-hidden="true" />
-        <span>{t('supReqBack')}</span>
       </button>
 
       <h1 className="screen__title">{t('supReqTitle')}</h1>
